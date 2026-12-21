@@ -213,10 +213,21 @@ async function deleteGameFile(id) {
 }
 
 // ==================== DATA ACCESS ====================
+function isPublicGame(game) {
+  if (!game) return false;
+  if (game.isBuiltin) return true;
+  const st = String(game.status || "Published").toLowerCase();
+  return st === "published";
+}
+
 function getAllGames() {
-  const builtins = (window.ZORQADE_BUILTIN_GAMES || []).map((g) => ({ ...g, isBuiltin: true }));
+  const builtins = (window.ZORQADE_BUILTIN_GAMES || []).map((g) => ({ ...g, isBuiltin: true, status: "Published" }));
   const customs = state.customGames.map((g) => ({ ...g, isBuiltin: false }));
   return [...customs, ...builtins];
+}
+
+function getPublicGames() {
+  return getAllGames().filter(isPublicGame);
 }
 
 function getGameById(id) {
@@ -814,7 +825,7 @@ function renderHero() {
     return;
   }
 
-  const all = getAllGames();
+  const all = getPublicGames();
   if (!all.length) {
     hero.classList.add("hidden");
     stopHeroAutoScroll();
@@ -1182,7 +1193,7 @@ function downloadStarterTemplate() {
 }
 
 function getFilteredGames() {
-  let list = getAllGames();
+  let list = state.activeView === "developers" ? getAllGames() : getPublicGames();
 
   if (state.activeView === "favorites") {
     list = list.filter((g) => isLikedByMe(g.id));
@@ -1504,16 +1515,27 @@ async function openPlayer(gameId) {
   if (!game) return;
   state.activeGameId = game.id;
 
-  // Increment play count
-  let nextPlays = getPlayCount(game) + 1;
-  if (USE_SUPABASE && !game.isBuiltin) {
-    const { data, error } = await sb.rpc("increment_game_plays", { p_game_id: game.id });
-    if (!error && typeof data === "number") nextPlays = data;
-    state.plays[game.id] = nextPlays;
-    game.plays = nextPlays;
-  } else {
-    state.plays[game.id] = nextPlays;
-    writeJson(KEYS.PLAYS, state.plays);
+  // Increment play count with 60-second per-session anti-spam cooldown
+  const cooldownKey = "zq_play_cooldown_v1";
+  let cooldownMap = {};
+  try { cooldownMap = JSON.parse(sessionStorage.getItem(cooldownKey) || "{}"); } catch { cooldownMap = {}; }
+  const now = Date.now();
+  const canCountPlay = !cooldownMap[game.id] || now - cooldownMap[game.id] >= 60000;
+
+  let nextPlays = getPlayCount(game);
+  if (canCountPlay) {
+    cooldownMap[game.id] = now;
+    try { sessionStorage.setItem(cooldownKey, JSON.stringify(cooldownMap)); } catch { /* ignore */ }
+    nextPlays = nextPlays + 1;
+    if (USE_SUPABASE && !game.isBuiltin) {
+      const { data, error } = await sb.rpc("increment_game_plays", { p_game_id: game.id });
+      if (!error && typeof data === "number") nextPlays = data;
+      state.plays[game.id] = nextPlays;
+      game.plays = nextPlays;
+    } else {
+      state.plays[game.id] = nextPlays;
+      writeJson(KEYS.PLAYS, state.plays);
+    }
   }
 
   $("player-category").textContent = game.category;
@@ -2373,7 +2395,7 @@ function closePassportModal() {
 }
 
 function launchSurpriseGame() {
-  const all = getAllGames();
+  const all = getPublicGames();
   if (!all.length) return showToast("No games available yet.", "info");
   const pick = all[Math.floor(Math.random() * all.length)];
   openPlayer(pick.id);
@@ -2396,7 +2418,7 @@ function renderReactions(gameId) {
 function renderUpNextQueue(currentId) {
   const strip = $("player-upnext-strip");
   if (!strip) return;
-  const others = getAllGames().filter((g) => g.id !== currentId).slice(0, 6);
+  const others = getPublicGames().filter((g) => g.id !== currentId).slice(0, 6);
   strip.innerHTML = others
     .map((g) => {
       const thumb = g.thumbnailDataUrl
@@ -2412,7 +2434,7 @@ let cmdkItems = [];
 
 function renderCmdkList(query = "") {
   const q = query.trim().toLowerCase();
-  const gameHits = getAllGames()
+  const gameHits = getPublicGames()
     .filter((g) => !q || `${g.title} ${g.category} ${(g.tags || []).join(" ")}`.toLowerCase().includes(q))
     .slice(0, 7)
     .map((g) => ({ label: `🎮 ${g.title}`, sub: g.category, action: () => openPlayer(g.id) }));
