@@ -1696,16 +1696,22 @@ async function handleUploadSubmit(e) {
     return;
   }
 
-  if (!state.selectedThumbDataUrl && !state.selectedThumbFile) {
-    showAuthError("upload-error", "Cover Image is required. Please upload a cover image.");
+  // Cover image is compulsory
+  if (!state.selectedThumbDataUrl) {
+    showAuthError("upload-error", "Please upload a Cover Image before submitting.");
     return;
   }
 
-  for (let i = 0; i < 3; i++) {
-    if (!state.selectedScreenshots[i] && !state.selectedScreenshotFiles[i]) {
-      showAuthError("upload-error", `All 3 screenshots are required. Please upload the ${SS_NAMES[i]} screenshot.`);
-      return;
-    }
+  // All 3 screenshots (16:9, 1:1, 9:16) are compulsory
+  const missingShots = [0, 1, 2]
+    .filter((i) => !state.selectedScreenshots[i])
+    .map((i) => SS_NAMES[i]);
+  if (missingShots.length > 0) {
+    showAuthError(
+      "upload-error",
+      `Please upload all 3 required screenshots. Missing: ${missingShots.join(", ")}.`
+    );
+    return;
   }
 
   if (USE_SUPABASE) {
