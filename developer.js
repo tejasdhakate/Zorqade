@@ -11,7 +11,10 @@
       })
     : null;
 
-  const ECPM_EST = 1.8; // Estimated eCPM ($) for earnings projection
+  const ECPM_EST = 0.80;           // Realistic blended web-gaming eCPM ($)
+  const FILL_RATE = 0.60;          // ~60% of plays produce a viewable monetized impression
+  const DEV_REV_SHARE = 0.50;      // Standard 50/50 developer / platform revenue share
+  const MIN_PLAYS_MONETIZE = 1000; // Earnings unlock once a game reaches 1,000 plays
   const PAGE_TITLES = {
     overview: "Dashboard Overview",
     "my-games": "My Games",
@@ -69,8 +72,11 @@
   }
 
   function estEarnings(plays) {
-    const estImpressions = plays * 1.4;
-    return (estImpressions / 1000) * ECPM_EST;
+    const p = Number(plays) || 0;
+    if (p < MIN_PLAYS_MONETIZE) return 0;
+    const monetizedImpressions = p * FILL_RATE;
+    const grossRevenue = (monetizedImpressions / 1000) * ECPM_EST;
+    return grossRevenue * DEV_REV_SHARE;
   }
 
   function navigate(page) {
@@ -321,13 +327,14 @@
     const filtered = sel.value === "all" ? state.games : state.games.filter((g) => g.id === sel.value);
     const plays = filtered.reduce((s, g) => s + (g.plays || 0), 0);
     const likes = filtered.reduce((s, g) => s + (state.likes[g.id] || 0), 0);
-    const impr = Math.round(plays * 1.4);
+    const impr = Math.round(plays * FILL_RATE);
     const rev = estEarnings(plays);
 
     $("rep-plays").textContent = plays.toLocaleString();
     $("rep-unique").textContent = Math.round(plays * 0.72).toLocaleString();
     $("rep-likes").textContent = likes.toLocaleString();
     $("rep-impr").textContent = impr.toLocaleString();
+    if ($("rep-ecpm")) $("rep-ecpm").textContent = fmtMoney(ECPM_EST);
     $("rep-rev").textContent = fmtMoney(rev);
 
     $("rep-tbody").innerHTML = filtered.length
@@ -335,7 +342,7 @@
           .map((g) => {
             const p = g.plays || 0;
             const c = state.comments[g.id]?.length || 0;
-            return `<tr><td><strong>${esc(g.title)}</strong></td><td class="tabular">${p}</td><td class="tabular">${state.likes[g.id] || 0}</td><td class="tabular">${c}</td><td class="tabular">${Math.round(p * 1.4)}</td><td class="tabular" style="color:var(--dp-teal)">${fmtMoney(estEarnings(p))}</td></tr>`;
+            return `<tr><td><strong>${esc(g.title)}</strong></td><td class="tabular">${p}</td><td class="tabular">${state.likes[g.id] || 0}</td><td class="tabular">${c}</td><td class="tabular">${Math.round(p * FILL_RATE)}</td><td class="tabular" style="color:var(--dp-teal)">${fmtMoney(estEarnings(p))}</td></tr>`;
           })
           .join("")
       : `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">No game data available.</td></tr>`;
@@ -351,7 +358,7 @@
         p,
         state.likes[g.id] || 0,
         state.comments[g.id]?.length || 0,
-        Math.round(p * 1.4),
+        Math.round(p * FILL_RATE),
         estEarnings(p).toFixed(2),
       ]);
     });
