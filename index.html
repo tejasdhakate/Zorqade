@@ -372,19 +372,60 @@
             <div class="dev-stats-grid">
               <div class="dev-stat-card">
                 <span class="dev-stat-num" id="dev-stat-published">0</span>
-                <span class="dev-stat-lbl">Your Published Games</span>
+                <span class="dev-stat-lbl">Published Games</span>
               </div>
               <div class="dev-stat-card">
                 <span class="dev-stat-num" id="dev-stat-plays">0</span>
-                <span class="dev-stat-lbl">Your Total Plays</span>
+                <span class="dev-stat-lbl">Total Plays (Reach)</span>
               </div>
               <div class="dev-stat-card">
                 <span class="dev-stat-num" id="dev-stat-likes">0</span>
-                <span class="dev-stat-lbl">Your Total Likes</span>
+                <span class="dev-stat-lbl">Total Likes</span>
+              </div>
+              <div class="dev-stat-card">
+                <span class="dev-stat-num" id="dev-stat-comments">0</span>
+                <span class="dev-stat-lbl">Total Comments</span>
+              </div>
+              <div class="dev-stat-card">
+                <span class="dev-stat-num" id="dev-stat-engagement">0%</span>
+                <span class="dev-stat-lbl">Engagement Rate</span>
               </div>
               <div class="dev-stat-card">
                 <span class="dev-stat-num" id="dev-stat-total">0</span>
                 <span class="dev-stat-lbl">All Portal Games</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Developer Reach & Analytics Panel -->
+          <div class="dev-analytics-grid" id="dev-analytics-panel">
+            <div class="dev-panel-card">
+              <div class="dev-panel-head">
+                <h3>Reach by Game (Plays)</h3>
+                <span class="muted" id="dev-top-game-hint">Publish a game to track reach</span>
+              </div>
+              <div id="dev-reach-chart" class="dev-reach-chart"></div>
+            </div>
+
+            <div class="dev-panel-card">
+              <div class="dev-panel-head">
+                <h3>Performance Breakdown</h3>
+                <span class="muted">Live stats</span>
+              </div>
+              <div class="dev-table-wrap">
+                <table class="dev-table">
+                  <thead>
+                    <tr>
+                      <th>Game</th>
+                      <th>Plays</th>
+                      <th>Likes</th>
+                      <th>Comments</th>
+                      <th>Eng.</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dev-analytics-tbody"></tbody>
+                </table>
               </div>
             </div>
           </div>

@@ -684,11 +684,84 @@ function renderDeveloperPortal() {
   const myGames = state.customGames.filter((g) => g.uploaderId === state.user?.id);
   const myPlays = myGames.reduce((sum, g) => sum + getPlayCount(g), 0);
   const myLikes = myGames.reduce((sum, g) => sum + getLikesArray(g.id).length, 0);
+  const myComments = myGames.reduce((sum, g) => sum + (state.comments[g.id]?.length || 0), 0);
+  const engagement = myPlays > 0 ? Math.round(((myLikes + myComments) / myPlays) * 100) : 0;
 
   $("dev-stat-published").textContent = myGames.length;
   $("dev-stat-plays").textContent = myPlays;
   $("dev-stat-likes").textContent = myLikes;
+  $("dev-stat-comments").textContent = myComments;
+  $("dev-stat-engagement").textContent = `${engagement}%`;
   $("dev-stat-total").textContent = getAllGames().length;
+
+  renderDeveloperAnalytics(myGames);
+}
+
+function renderDeveloperAnalytics(myGames) {
+  const chart = $("dev-reach-chart");
+  const tbody = $("dev-analytics-tbody");
+  const topHint = $("dev-top-game-hint");
+  if (!chart || !tbody) return;
+
+  if (!myGames.length) {
+    topHint.textContent = "Publish a game to track reach";
+    chart.innerHTML = `<p class="muted" style="font-size:0.85rem;margin:4px 0;">No data yet. Once players play your published games, their reach chart will appear here.</p>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;padding:18px 10px;">No published games yet.</td></tr>`;
+    return;
+  }
+
+  const sorted = [...myGames].sort((a, b) => getPlayCount(b) - getPlayCount(a));
+  const maxPlays = Math.max(1, getPlayCount(sorted[0]));
+  topHint.textContent = `Top: ${sorted[0].title} (${getPlayCount(sorted[0])} plays)`;
+
+  chart.innerHTML = sorted
+    .slice(0, 6)
+    .map((g) => {
+      const plays = getPlayCount(g);
+      const pct = Math.max(plays > 0 ? 4 : 0, Math.round((plays / maxPlays) * 100));
+      return `
+        <div class="reach-bar-row">
+          <div class="reach-bar-meta">
+            <strong>${escapeHtml(g.title)}</strong>
+            <span class="muted">${plays} plays</span>
+          </div>
+          <div class="reach-bar-track">
+            <div class="reach-bar-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  tbody.innerHTML = sorted
+    .map((g) => {
+      const plays = getPlayCount(g);
+      const likes = getLikesArray(g.id).length;
+      const cmts = state.comments[g.id]?.length || 0;
+      const eng = plays > 0 ? Math.round(((likes + cmts) / plays) * 100) : 0;
+      return `
+        <tr>
+          <td>
+            <div class="dev-table-game">
+              <strong>${escapeHtml(g.title)}</strong>
+              <small>${escapeHtml(g.category)} • ${formatDate(g.createdAt)}</small>
+            </div>
+          </td>
+          <td>${plays}</td>
+          <td>${likes}</td>
+          <td>${cmts}</td>
+          <td>${eng}%</td>
+          <td>
+            <div class="dev-table-actions">
+              <button type="button" class="link-btn" data-play="${escapeHtml(g.id)}">Play</button>
+              <button type="button" class="link-btn" data-edit="${escapeHtml(g.id)}">Edit</button>
+              <button type="button" class="link-btn" style="color:#ff8ea1" data-delete="${escapeHtml(g.id)}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
 }
 
 async function handleDeveloperRegister(e) {
@@ -1803,6 +1876,27 @@ function bindEvents() {
       openPlayer(playEl.dataset.play);
     }
   });
+
+  // Developer analytics table actions
+  const devTbody = $("dev-analytics-tbody");
+  if (devTbody) {
+    devTbody.addEventListener("click", (e) => {
+      const playEl = e.target.closest("[data-play]");
+      if (playEl) {
+        openPlayer(playEl.dataset.play);
+        return;
+      }
+      const editBtn = e.target.closest("[data-edit]");
+      if (editBtn) {
+        openUploadModal(editBtn.dataset.edit);
+        return;
+      }
+      const delBtn = e.target.closest("[data-delete]");
+      if (delBtn) {
+        deleteGame(delBtn.dataset.delete);
+      }
+    });
+  }
 
   // Player controls
   $("player-close-btn").addEventListener("click", closePlayer);
