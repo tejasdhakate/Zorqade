@@ -12,7 +12,13 @@ const USE_SUPABASE = Boolean(
   typeof window.supabase.createClient === "function"
 );
 const sb = USE_SUPABASE
-  ? window.supabase.createClient(SUPABASE_CFG.SUPABASE_URL, SUPABASE_CFG.SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(SUPABASE_CFG.SUPABASE_URL, SUPABASE_CFG.SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
   : null;
 const SB_BUCKET = "zorqade-games";
 
@@ -290,27 +296,58 @@ async function syncFromSupabase() {
 }
 
 async function fetchOrCreateSupabaseProfile(authUser, fallbackUsername = "") {
-  const { data: existing } = await sb
-    .from("profiles")
-    .select("*")
-    .eq("id", authUser.id)
-    .maybeSingle();
-
-  if (existing) return mapSupabaseProfile(existing);
-
-  const username =
+  const fallbackName =
     fallbackUsername ||
     authUser.user_metadata?.username ||
+    authUser.user_metadata?.full_name ||
+    authUser.user_metadata?.name ||
     (authUser.email || "player").split("@")[0];
 
-  const { data: created, error } = await sb
-    .from("profiles")
-    .insert({ id: authUser.id, username, email: authUser.email })
-    .select("*")
-    .single();
+  try {
+    const { data: existing, error: selErr } = await sb
+      .from("profiles")
+      .select("*")
+      .eq("id", authUser.id)
+      .maybeSingle();
 
-  if (error) throw error;
-  return mapSupabaseProfile(created);
+    if (!selErr && existing) return mapSupabaseProfile(existing);
+
+    const { data: created, error: insErr } = await sb
+      .from("profiles")
+      .insert({ id: authUser.id, username: fallbackName, email: authUser.email || "" })
+      .select("*")
+      .single();
+
+    if (!insErr && created) return mapSupabaseProfile(created);
+
+    // Retry with unique suffix if username conflicted
+    if (insErr && insErr.code === "23505") {
+      const uniqueName = `${fallbackName}_${authUser.id.slice(0, 5)}`;
+      const { data: retryData } = await sb
+        .from("profiles")
+        .upsert({ id: authUser.id, username: uniqueName, email: authUser.email || "" })
+        .select("*")
+        .single();
+      if (retryData) return mapSupabaseProfile(retryData);
+    }
+
+    if (selErr) console.warn("Profile select error:", selErr.message);
+    if (insErr) console.warn("Profile insert error:", insErr.message);
+  } catch (err) {
+    console.warn("Profile sync failed, using auth user fallback:", err);
+  }
+
+  // Fallback so a valid signed-in Google user is never stuck on the login page
+  return {
+    id: authUser.id,
+    username: fallbackName,
+    email: authUser.email || "",
+    isDeveloper: false,
+    studioName: "",
+    website: "",
+    bio: "",
+    developerSince: null,
+  };
 }
 
 // ==================== AUTH ====================
@@ -499,7 +536,11 @@ async function handleGoogleLogin() {
     showToast("Google sign-in works in live cloud mode once the site is deployed.", "info");
     return;
   }
-  const redirectTo = window.location.href.split("#")[0].split("?")[0];
+  if (window.location.protocol === "file:") {
+    showToast("Google sign-in does not work on file:// — please open your live Vercel URL.", "error");
+    return;
+  }
+  const redirectTo = window.location.origin + window.location.pathname;
   const { error } = await sb.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo },
@@ -1669,29 +1710,41 @@ async function init() {
     const hint = document.querySelector(".auth-hint");
     if (hint) hint.classList.add("hidden");
 
+    // Show any OAuth error returned in the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const oauthErr =
+      urlParams.get("error_description") ||
+      hashParams.get("error_description") ||
+      urlParams.get("error") ||
+      hashParams.get("error");
+    if (oauthErr) {
+      showAuthError("login-error", decodeURIComponent(oauthErr.replace(/\+/g, " ")));
+    }
+
     sb.auth.onAuthStateChange(async (event, session) => {
-      if (event === "SIGNED_IN" && session?.user && !state.user) {
-        try {
-          state.user = await fetchOrCreateSupabaseProfile(session.user);
-          await syncFromSupabase();
-          enterApp();
-        } catch {
-          // ignore
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session?.user && !state.user) {
+        state.user = await fetchOrCreateSupabaseProfile(session.user);
+        await syncFromSupabase();
+        // Clean OAuth tokens/code from address bar
+        if (window.location.hash.includes("access_token") || window.location.search.includes("code=")) {
+          window.history.replaceState({}, document.title, window.location.pathname);
         }
+        enterApp();
       }
     });
 
-    const { data: sessionData } = await sb.auth.getSession();
+    const { data: sessionData, error: sessErr } = await sb.auth.getSession();
+    if (sessErr) console.warn("Session error:", sessErr.message);
     await syncFromSupabase();
     $("auth-stat-games").textContent = getAllGames().length;
 
-    if (sessionData?.session?.user) {
-      try {
-        state.user = await fetchOrCreateSupabaseProfile(sessionData.session.user);
-        enterApp();
-      } catch {
-        // stay on auth view
+    if (sessionData?.session?.user && !state.user) {
+      state.user = await fetchOrCreateSupabaseProfile(sessionData.session.user);
+      if (window.location.hash.includes("access_token") || window.location.search.includes("code=")) {
+        window.history.replaceState({}, document.title, window.location.pathname);
       }
+      enterApp();
     }
     return;
   }
