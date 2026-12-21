@@ -881,8 +881,9 @@ function renderDeveloperPortal() {
     return;
   }
 
-  $("dev-studio-badge").textContent = `${state.user.studioName || state.user.username} • Developer`;
-  $("dev-dashboard-title").textContent = `${state.user.studioName || state.user.username} Studio`;
+  const devDisplayName = state.user.studioName || state.user.username;
+  $("dev-studio-badge").textContent = `${devDisplayName} • Developer`;
+  $("dev-dashboard-title").textContent = devDisplayName;
   $("dev-dashboard-bio").textContent =
     state.user.bio ||
     "Publish HTML5 browser games instantly. Upload a single .html game file or paste an embed URL, add a cover image, and share it in the arcade.";
