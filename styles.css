@@ -1884,6 +1884,128 @@ code {
   }
 }
 
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.label-row label {
+  margin-bottom: 0;
+}
+.word-counter {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.word-counter.limit {
+  color: var(--danger);
+}
+
+.screenshots-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.ss-slot {
+  background: rgba(9, 11, 18, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ss-preview {
+  width: 100%;
+  max-height: 112px;
+  margin: 0 auto;
+  border-radius: 8px;
+  border: 1px dashed var(--border-strong);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ss-ratio-16x9 { aspect-ratio: 16 / 9; }
+.ss-ratio-1x1 { aspect-ratio: 1 / 1; width: auto; height: 92px; }
+.ss-ratio-9x16 { aspect-ratio: 9 / 16; width: auto; height: 104px; }
+
+.ss-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ss-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ss-meta strong {
+  font-size: 0.8rem;
+}
+.ss-meta small {
+  font-size: 0.72rem;
+}
+.ss-meta input[type="file"] {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+  width: 100%;
+}
+
+.player-screenshots {
+  margin-top: 14px;
+}
+.player-screenshots strong {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+}
+.player-screenshots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.player-ss-item {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #070910;
+  cursor: pointer;
+}
+.player-ss-item img {
+  width: 100%;
+  height: 100%;
+  max-height: 160px;
+  object-fit: cover;
+  display: block;
+}
+.player-ss-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding: 4px 7px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+@media (max-width: 680px) {
+  .screenshots-upload-grid,
+  .player-screenshots-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ==================== LEGAL & INFO PAGES ==================== */
 .footer-links {
   display: flex;

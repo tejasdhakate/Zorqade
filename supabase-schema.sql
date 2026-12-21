@@ -26,6 +26,7 @@ create table if not exists public.games (
   game_url text,
   game_storage_path text,
   thumbnail_url text,
+  screenshots text[] not null default '{}',
   uploader_id uuid not null references public.profiles (id) on delete cascade,
   uploader_name text not null,
   plays integer not null default 0,

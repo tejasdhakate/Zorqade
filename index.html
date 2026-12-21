@@ -605,7 +605,12 @@
           </div>
 
           <h3>About this game</h3>
-          <p id="player-desc" class="muted"></p>
+          <p id="player-desc" class="muted" style="white-space:pre-line"></p>
+
+          <div id="player-screenshots-section" class="player-screenshots hidden">
+            <strong>Screenshots</strong>
+            <div id="player-screenshots-grid" class="player-screenshots-grid"></div>
+          </div>
 
           <div class="controls-box">
             <strong>Controls &amp; Tips</strong>
@@ -663,8 +668,11 @@
         </div>
 
         <div class="form-group">
-          <label for="game-desc-input">Description *</label>
-          <textarea id="game-desc-input" rows="3" placeholder="Tell players what your game is about..." maxlength="500" required></textarea>
+          <div class="label-row">
+            <label for="game-desc-input">Description *</label>
+            <span class="word-counter muted" id="desc-word-counter">0 / 1000 words</span>
+          </div>
+          <textarea id="game-desc-input" rows="5" placeholder="Write up to 1,000 words telling players about your game, features, power-ups, and tips..." required></textarea>
         </div>
 
         <div class="form-grid">
@@ -709,8 +717,43 @@
             </div>
             <div class="thumb-upload-actions">
               <input type="file" id="game-thumb-input" accept="image/*" />
-              <span class="field-hint">PNG, JPG, WebP, or GIF. Leave empty to generate a gradient cover.</span>
+              <span class="field-hint">PNG, JPG, WebP, or GIF (under 3 MB). Leave empty to generate a gradient cover.</span>
               <button type="button" class="link-btn hidden" id="clear-thumb-btn">Remove image</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Game Screenshots (3 Different Aspect Ratios — optional)</label>
+          <div class="screenshots-upload-grid">
+            <div class="ss-slot">
+              <div class="ss-preview ss-ratio-16x9" id="ss-preview-0"><span>16:9</span></div>
+              <div class="ss-meta">
+                <strong>Landscape (16:9)</strong>
+                <small class="muted">e.g. 1280×720 px</small>
+                <input type="file" id="ss-input-0" accept="image/*" data-ss-index="0" />
+                <button type="button" class="link-btn hidden" id="ss-clear-0" data-ss-clear="0">Remove</button>
+              </div>
+            </div>
+
+            <div class="ss-slot">
+              <div class="ss-preview ss-ratio-1x1" id="ss-preview-1"><span>1:1</span></div>
+              <div class="ss-meta">
+                <strong>Square (1:1)</strong>
+                <small class="muted">e.g. 1080×1080 px</small>
+                <input type="file" id="ss-input-1" accept="image/*" data-ss-index="1" />
+                <button type="button" class="link-btn hidden" id="ss-clear-1" data-ss-clear="1">Remove</button>
+              </div>
+            </div>
+
+            <div class="ss-slot">
+              <div class="ss-preview ss-ratio-9x16" id="ss-preview-2"><span>9:16</span></div>
+              <div class="ss-meta">
+                <strong>Portrait (9:16)</strong>
+                <small class="muted">e.g. 720×1280 px</small>
+                <input type="file" id="ss-input-2" accept="image/*" data-ss-index="2" />
+                <button type="button" class="link-btn hidden" id="ss-clear-2" data-ss-clear="2">Remove</button>
+              </div>
             </div>
           </div>
         </div>

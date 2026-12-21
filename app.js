@@ -72,7 +72,27 @@ let state = {
   selectedFileName: "",
   selectedThumbDataUrl: null,
   selectedThumbFile: null,
+  selectedScreenshots: ["", "", ""],       // dataURLs or existing URLs
+  selectedScreenshotFiles: [null, null, null], // File objects for Supabase upload
 };
+
+const SS_LABELS = ["16:9", "1:1", "9:16"];
+const SS_NAMES = ["Landscape (16:9)", "Square (1:1)", "Portrait (9:16)"];
+const MAX_DESC_WORDS = 1000;
+
+function countWords(str = "") {
+  const trimmed = String(str).trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+function updateWordCounter() {
+  const el = $("desc-word-counter");
+  const input = $("game-desc-input");
+  if (!el || !input) return;
+  const words = countWords(input.value);
+  el.textContent = `${words} / ${MAX_DESC_WORDS} words`;
+  el.classList.toggle("limit", words > MAX_DESC_WORDS);
+}
 
 // ==================== HELPERS ====================
 function $(id) {
@@ -241,6 +261,7 @@ function mapSupabaseGame(row) {
     gameUrl: row.game_url || "",
     gameStoragePath: row.game_storage_path || "",
     thumbnailDataUrl: row.thumbnail_url || "",
+    screenshots: Array.isArray(row.screenshots) ? row.screenshots : ["", "", ""],
     gradient: CATEGORY_GRADIENTS[row.category] || CATEGORY_GRADIENTS.Other,
     emoji: CATEGORY_EMOJIS[row.category] || "🎮",
     uploaderId: row.uploader_id,
@@ -1252,6 +1273,30 @@ async function openPlayer(gameId) {
   $("player-desc").textContent = game.description;
   $("player-controls-text").textContent = game.controls || "Use keyboard or mouse inside the game window.";
 
+  // Screenshots gallery inside player
+  const ssSection = $("player-screenshots-section");
+  const ssGrid = $("player-screenshots-grid");
+  const ssList = (Array.isArray(game.screenshots) ? game.screenshots : []).filter(Boolean);
+  if (ssSection && ssGrid) {
+    if (ssList.length) {
+      ssSection.classList.remove("hidden");
+      ssGrid.innerHTML = (game.screenshots || [])
+        .map((url, idx) => {
+          if (!url) return "";
+          return `
+            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="player-ss-item">
+              <img src="${escapeHtml(url)}" alt="${escapeHtml(game.title)} ${SS_NAMES[idx] || "screenshot"}" loading="lazy" />
+              <span class="player-ss-label">${SS_NAMES[idx] || "Screenshot"}</span>
+            </a>
+          `;
+        })
+        .join("");
+    } else {
+      ssSection.classList.add("hidden");
+      ssGrid.innerHTML = "";
+    }
+  }
+
   const tagsRow = $("player-tags");
   tagsRow.innerHTML = (game.tags || [])
     .map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`)
@@ -1450,6 +1495,39 @@ function updateThumbPreview(dataUrl) {
   }
 }
 
+function updateScreenshotPreview(idx, dataUrl) {
+  const preview = $(`ss-preview-${idx}`);
+  const clearBtn = $(`ss-clear-${idx}`);
+  if (!preview || !clearBtn) return;
+  if (dataUrl) {
+    preview.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="${SS_NAMES[idx]} screenshot" />`;
+    clearBtn.classList.remove("hidden");
+  } else {
+    preview.innerHTML = `<span>${SS_LABELS[idx]}</span>`;
+    clearBtn.classList.add("hidden");
+  }
+}
+
+function readScreenshotFile(idx, file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showAuthError("upload-error", "Screenshots must be PNG, JPG, WebP, or GIF images.");
+    return;
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    showAuthError("upload-error", `${SS_NAMES[idx]} screenshot should be under 3 MB.`);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.selectedScreenshots[idx] = String(reader.result || "");
+    state.selectedScreenshotFiles[idx] = file;
+    updateScreenshotPreview(idx, state.selectedScreenshots[idx]);
+    $("upload-error").classList.add("hidden");
+  };
+  reader.readAsDataURL(file);
+}
+
 function openUploadModal(editGameId = null) {
   if (!isDeveloper()) {
     setActiveView("developers");
@@ -1462,8 +1540,11 @@ function openUploadModal(editGameId = null) {
   state.selectedFileName = "";
   state.selectedThumbDataUrl = null;
   state.selectedThumbFile = null;
+  state.selectedScreenshots = ["", "", ""];
+  state.selectedScreenshotFiles = [null, null, null];
   $("game-file-label").textContent = "Click or drag & drop your .html game file";
   updateThumbPreview(null);
+  [0, 1, 2].forEach((i) => updateScreenshotPreview(i, ""));
 
   if (editGameId) {
     const game = state.customGames.find((g) => g.id === editGameId);
@@ -1486,6 +1567,13 @@ function openUploadModal(editGameId = null) {
       state.selectedThumbDataUrl = game.thumbnailDataUrl;
       updateThumbPreview(game.thumbnailDataUrl);
     }
+    const existingShots = Array.isArray(game.screenshots) ? game.screenshots : [];
+    [0, 1, 2].forEach((i) => {
+      if (existingShots[i]) {
+        state.selectedScreenshots[i] = existingShots[i];
+        updateScreenshotPreview(i, existingShots[i]);
+      }
+    });
   } else {
     $("edit-game-id").value = "";
     $("upload-modal-title").textContent = "Upload a Game";
@@ -1493,6 +1581,7 @@ function openUploadModal(editGameId = null) {
     setUploadSource("file");
   }
 
+  updateWordCounter();
   $("upload-modal").classList.remove("hidden");
   document.body.style.overflow = "hidden";
 }
@@ -1524,8 +1613,8 @@ function readThumbFile(file) {
     showAuthError("upload-error", "Cover image must be a PNG, JPG, WebP, or GIF.");
     return;
   }
-  if (file.size > 2 * 1024 * 1024) {
-    showAuthError("upload-error", "Cover image should be under 2 MB.");
+  if (file.size > 3 * 1024 * 1024) {
+    showAuthError("upload-error", "Cover image should be under 3 MB.");
     return;
   }
   const reader = new FileReader();
@@ -1538,9 +1627,9 @@ function readThumbFile(file) {
   reader.readAsDataURL(file);
 }
 
-async function uploadThumbToSupabase(file) {
+async function uploadImageToSupabase(file, folder = "thumbnails") {
   const safeExt = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const path = `thumbnails/${state.user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${safeExt}`;
+  const path = `${folder}/${state.user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${safeExt}`;
   const { error } = await sb.storage.from(SB_BUCKET).upload(path, file, {
     contentType: file.type || "image/png",
     upsert: false,
@@ -1548,6 +1637,10 @@ async function uploadThumbToSupabase(file) {
   if (error) throw error;
   const { data } = sb.storage.from(SB_BUCKET).getPublicUrl(path);
   return data.publicUrl;
+}
+
+async function uploadThumbToSupabase(file) {
+  return uploadImageToSupabase(file, "thumbnails");
 }
 
 async function uploadGameHtmlToSupabase(htmlContent) {
@@ -1588,6 +1681,10 @@ async function handleUploadSubmit(e) {
     showAuthError("upload-error", "Please write a short description for your game.");
     return;
   }
+  if (countWords(description) > MAX_DESC_WORDS) {
+    showAuthError("upload-error", `Description must be ${MAX_DESC_WORDS} words or fewer.`);
+    return;
+  }
 
   if (state.uploadSource === "url") {
     if (!/^https?:\/\/.+/i.test(gameUrl)) {
@@ -1619,6 +1716,15 @@ async function handleUploadSubmit(e) {
         gameStoragePath = await uploadGameHtmlToSupabase(state.selectedHtmlContent);
       }
 
+      const finalScreenshots = ["", "", ""];
+      for (let i = 0; i < 3; i++) {
+        if (state.selectedScreenshotFiles[i]) {
+          finalScreenshots[i] = await uploadImageToSupabase(state.selectedScreenshotFiles[i], "screenshots");
+        } else {
+          finalScreenshots[i] = state.selectedScreenshots[i] || "";
+        }
+      }
+
       const payload = {
         title,
         category,
@@ -1629,17 +1735,27 @@ async function handleUploadSubmit(e) {
         game_url: state.uploadSource === "url" ? gameUrl : null,
         game_storage_path: state.uploadSource === "file" ? gameStoragePath : null,
         thumbnail_url: thumbnailUrl || null,
+        screenshots: finalScreenshots,
         uploader_id: state.user.id,
         uploader_name: state.user.studioName || state.user.username,
       };
 
-      if (editId) {
-        const { error } = await sb.from("games").update(payload).eq("id", editId);
-        if (error) throw error;
-      } else {
-        const { error } = await sb.from("games").insert(payload);
-        if (error) throw error;
+      let dbRes = editId
+        ? await sb.from("games").update(payload).eq("id", editId)
+        : await sb.from("games").insert(payload);
+
+      // Graceful fallback if the `screenshots` column hasn't been added in SQL yet
+      if (dbRes.error && /screenshots/i.test(dbRes.error.message || "")) {
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.screenshots;
+        dbRes = editId
+          ? await sb.from("games").update(fallbackPayload).eq("id", editId)
+          : await sb.from("games").insert(fallbackPayload);
+        if (!dbRes.error) {
+          showToast("Saved! Run the SQL snippet to add the screenshots column in Supabase.", "info");
+        }
       }
+      if (dbRes.error) throw dbRes.error;
 
       await syncFromSupabase();
       closeUploadModal();
@@ -1669,6 +1785,7 @@ async function handleUploadSubmit(e) {
       sourceType: state.uploadSource,
       gameUrl: state.uploadSource === "url" ? gameUrl : "",
       thumbnailDataUrl: state.selectedThumbDataUrl || "",
+      screenshots: [...state.selectedScreenshots],
       gradient: CATEGORY_GRADIENTS[category] || CATEGORY_GRADIENTS.Other,
       emoji: CATEGORY_EMOJIS[category] || "🎮",
     };
@@ -1698,6 +1815,7 @@ async function handleUploadSubmit(e) {
     sourceType: state.uploadSource,
     gameUrl: state.uploadSource === "url" ? gameUrl : "",
     thumbnailDataUrl: state.selectedThumbDataUrl || "",
+    screenshots: [...state.selectedScreenshots],
     gradient: CATEGORY_GRADIENTS[category] || CATEGORY_GRADIENTS.Other,
     emoji: CATEGORY_EMOJIS[category] || "🎮",
     uploaderId: state.user.id,
@@ -1849,6 +1967,26 @@ function bindEvents() {
     state.selectedThumbFile = null;
     $("game-thumb-input").value = "";
     updateThumbPreview(null);
+  });
+
+  $("game-desc-input").addEventListener("input", updateWordCounter);
+
+  document.querySelectorAll("[data-ss-index]").forEach((input) => {
+    input.addEventListener("change", (e) => {
+      const idx = Number(input.dataset.ssIndex);
+      readScreenshotFile(idx, e.target.files[0]);
+    });
+  });
+
+  document.querySelectorAll("[data-ss-clear]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.ssClear);
+      state.selectedScreenshots[idx] = "";
+      state.selectedScreenshotFiles[idx] = null;
+      const fileInput = $(`ss-input-${idx}`);
+      if (fileInput) fileInput.value = "";
+      updateScreenshotPreview(idx, "");
+    });
   });
 
   // Grid delegation
