@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Portal — Zorqade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="developer.css" />
+</head>
+<body>
+  <!-- Dismissible Platform Announcement Banner -->
+  <div id="dp-banner" class="dp-banner">
+    <div class="dp-banner-msg">
+      <span class="dp-banner-pill">Update</span>
+      <span><strong>Zorqade Ads SDK v1.0</strong> is now live — integrate rewarded &amp; interstitial ads in minutes.</span>
+    </div>
+    <button type="button" class="dp-banner-close" id="dp-banner-close" aria-label="Dismiss announcement">✕</button>
+  </div>
+
+  <div id="dp-mobile-bg" class="dp-mobile-bg hidden"></div>
+
+  <div class="dp-shell" id="dp-shell">
+    <!-- Collapsible Left Sidebar -->
+    <aside class="dp-sidebar" id="dp-sidebar" aria-label="Developer portal navigation">
+      <a href="index.html" class="dp-brand">
+        <span class="dp-brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" width="20" height="20">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+          </svg>
+        </span>
+        <span class="dp-brand-text">Zorqade<span class="dp-brand-sub">Developer Portal</span></span>
+      </a>
+
+      <nav class="dp-nav">
+        <div>
+          <div class="dp-group-title">Games</div>
+          <button type="button" class="dp-nav-item active" data-dp-page="overview"><span class="dp-nav-ico">📊</span><span class="dp-nav-label">Dashboard Overview</span></button>
+          <button type="button" class="dp-nav-item" data-dp-page="my-games"><span class="dp-nav-ico">🎮</span><span class="dp-nav-label">My Games</span></button>
+          <button type="button" class="dp-nav-item" data-dp-page="submit"><span class="dp-nav-ico">⬆️</span><span class="dp-nav-label">Submit a Game</span></button>
+        </div>
+
+        <div>
+          <div class="dp-group-title">Resources</div>
+          <button type="button" class="dp-nav-item" data-dp-page="sdk"><span class="dp-nav-ico">🧩</span><span class="dp-nav-label">SDK &amp; Integration Docs</span></button>
+          <button type="button" class="dp-nav-item" data-dp-page="guidelines"><span class="dp-nav-ico">✅</span><span class="dp-nav-label">Quality Guidelines</span></button>
+          <button type="button" class="dp-nav-item" data-dp-page="assets"><span class="dp-nav-ico">🖼️</span><span class="dp-nav-label">Brand Assets / Specs</span></button>
+          <button type="button" class="dp-nav-item" data-dp-page="support"><span class="dp-nav-ico">💬</span><span class="dp-nav-label">Support / FAQ</span></button>
+        </div>
+
+        <div>
+          <div class="dp-group-title">Analytics &amp; Earnings</div>
+          <button type="button" class="dp-nav-item" data-dp-page="reports"><span class="dp-nav-ico">📈</span><span class="dp-nav-label">Reports / Analytics</span></button>
+          <button type="button" class="dp-nav-item" data-dp-page="billing"><span class="dp-nav-ico">💳</span><span class="dp-nav-label">Payments / Billing</span></button>
+        </div>
+
+        <div>
+          <div class="dp-group-title">Account</div>
+          <button type="button" class="dp-nav-item" data-dp-page="profile"><span class="dp-nav-ico">👤</span><span class="dp-nav-label">Profile</span></button>
+          <button type="button" class="dp-nav-item" data-dp-page="settings"><span class="dp-nav-ico">⚙️</span><span class="dp-nav-label">Account Settings</span></button>
+        </div>
+      </nav>
+
+      <div class="dp-sidebar-footer">
+        <a href="index.html" class="dp-back-link">
+          <span>←</span><span class="dp-sidebar-footer-text">Back to Arcade</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="dp-main">
+      <!-- Top Bar -->
+      <header class="dp-topbar">
+        <div class="dp-topbar-left">
+          <button type="button" class="dp-icon-btn" id="dp-sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+          <span class="dp-page-label" id="dp-topbar-title">Dashboard Overview</span>
+        </div>
+
+        <div class="dp-topbar-right">
+          <a href="index.html?open=submit" class="dp-btn dp-btn-primary dp-btn-sm">+ Submit a game</a>
+
+          <div class="dp-pop-wrap">
+            <button type="button" class="dp-icon-btn" id="dp-notif-btn" aria-label="Notifications">
+              🔔<span class="dp-notif-dot" id="dp-notif-dot"></span>
+            </button>
+            <div class="dp-popover hidden" id="dp-notif-popover">
+              <div class="dp-pop-head"><strong>Notifications</strong><small>Recent portal updates</small></div>
+              <div id="dp-notif-list"></div>
+            </div>
+          </div>
+
+          <div class="dp-pop-wrap">
+            <button type="button" class="dp-profile-btn" id="dp-profile-btn">
+              <span class="dp-avatar" id="dp-avatar">D</span>
+              <span class="dp-profile-name" id="dp-profile-name">Developer</span>
+            </button>
+            <div class="dp-popover hidden" id="dp-profile-popover" style="width:220px">
+              <div class="dp-pop-head">
+                <strong id="dp-pop-name">Developer</strong>
+                <small id="dp-pop-email">developer@zorqade</small>
+              </div>
+              <button type="button" class="dp-pop-item" data-dp-jump="profile">Profile</button>
+              <button type="button" class="dp-pop-item" data-dp-jump="settings">Account Settings</button>
+              <button type="button" class="dp-pop-item" data-dp-jump="billing">Billing &amp; Payouts</button>
+              <button type="button" class="dp-pop-item danger" id="dp-logout-btn">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="dp-content">
+        <!-- 1. OVERVIEW -->
+        <section class="dp-page" data-dp-section="overview">
+          <div class="dp-page-head">
+            <div>
+              <h1 id="ov-greeting">Dashboard Overview</h1>
+              <p>Track your published games, player reach, engagement, and estimated earnings.</p>
+            </div>
+          </div>
+
+          <div class="dp-kpi-grid">
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Total Games</span><span class="dp-kpi-val" id="kpi-total">0</span><span class="dp-kpi-delta" id="kpi-total-sub">All statuses</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Live Games</span><span class="dp-kpi-val" id="kpi-live">0</span><span class="dp-kpi-delta">Public on Zorqade</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">In Review / Drafts</span><span class="dp-kpi-val" id="kpi-pending">0</span><span class="dp-kpi-delta" style="color:var(--dp-amber)">Awaiting publish</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Total Plays</span><span class="dp-kpi-val" id="kpi-plays">0</span><span class="dp-kpi-delta">Real-time count</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Total Likes</span><span class="dp-kpi-val" id="kpi-likes">0</span><span class="dp-kpi-delta" id="kpi-eng">0% engagement</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Est. Earnings</span><span class="dp-kpi-val" id="kpi-earnings">$0.00</span><span class="dp-kpi-delta">Est. from live plays</span></div>
+          </div>
+
+          <div class="dp-quick-bar">
+            <a href="index.html?open=submit" class="dp-btn dp-btn-primary">+ Submit a game</a>
+            <button type="button" class="dp-btn dp-btn-secondary" data-dp-jump="sdk">View SDK Docs</button>
+            <button type="button" class="dp-btn dp-btn-ghost" data-dp-jump="billing">Complete Billing Setup</button>
+          </div>
+
+          <div class="dp-grid-2">
+            <div class="dp-card">
+              <div class="dp-chart-head">
+                <h3 style="margin:0">Plays Over Time</h3>
+                <div class="dp-seg-tabs" id="dp-range-tabs">
+                  <button type="button" class="dp-seg-btn active" data-range="7">7d</button>
+                  <button type="button" class="dp-seg-btn" data-range="30">30d</button>
+                  <button type="button" class="dp-seg-btn" data-range="90">90d</button>
+                </div>
+              </div>
+              <div id="dp-plays-chart" class="dp-bar-chart"></div>
+            </div>
+
+            <div class="dp-card">
+              <h3>Recent Activity</h3>
+              <div id="dp-activity-feed" class="dp-feed"></div>
+            </div>
+          </div>
+
+          <div class="dp-grid-equal">
+            <div class="dp-card">
+              <h3>Average Playtime &amp; Health</h3>
+              <p class="muted" style="font-size:0.86rem;margin:0 0 12px;">Based on active sessions across your published games.</p>
+              <div class="dp-grid-equal" style="margin:0">
+                <div class="dp-kpi"><span class="dp-kpi-lbl">Avg. Playtime</span><span class="dp-kpi-val" id="ov-playtime">0m 00s</span></div>
+                <div class="dp-kpi"><span class="dp-kpi-lbl">Total Comments</span><span class="dp-kpi-val" id="ov-comments">0</span></div>
+              </div>
+            </div>
+
+            <div class="dp-card">
+              <h3>Earnings by Game</h3>
+              <div id="dp-earnings-bars" class="dp-feed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MY GAMES -->
+        <section class="dp-page hidden" data-dp-section="my-games">
+          <div class="dp-page-head">
+            <div>
+              <h1>My Games</h1>
+              <p>Manage drafts, QA previews, live releases, and analytics for your submitted games.</p>
+            </div>
+            <a href="index.html?open=submit" class="dp-btn dp-btn-primary">+ Submit a game</a>
+          </div>
+
+          <div class="dp-filters">
+            <input type="search" id="mg-search" class="dp-input" placeholder="Search by title, ID, or engine..." style="min-width:240px;flex:1" />
+            <div class="dp-pills" id="mg-status-pills">
+              <button type="button" class="dp-pill active" data-st="All">All</button>
+              <button type="button" class="dp-pill" data-st="Draft">Draft</button>
+              <button type="button" class="dp-pill" data-st="Pending Review">In Review</button>
+              <button type="button" class="dp-pill" data-st="Published">Live</button>
+              <button type="button" class="dp-pill" data-st="Action Needed">Action Needed</button>
+            </div>
+          </div>
+
+          <div id="mg-empty" class="dp-empty hidden">
+            <div class="dp-empty-ico">🎮</div>
+            <h3>No games found</h3>
+            <p>Submit your first HTML5 game to launch it on Zorqade and start tracking real-time plays.</p>
+            <a href="index.html?open=submit" class="dp-btn dp-btn-primary">Submit your first game</a>
+          </div>
+
+          <div id="mg-table-card" class="dp-card">
+            <div class="dp-table-wrap">
+              <table class="dp-table">
+                <thead>
+                  <tr>
+                    <th>Game</th>
+                    <th>Game ID</th>
+                    <th>Engine / Size</th>
+                    <th>Status</th>
+                    <th>Plays</th>
+                    <th>Likes</th>
+                    <th>Est. Earnings</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mg-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SUBMIT A GAME -->
+        <section class="dp-page hidden" data-dp-section="submit">
+          <div class="dp-page-head">
+            <div>
+              <h1>Submit a Game</h1>
+              <p>Use the 4-step submission wizard with build upload, QA preview, asset checks, and pre-submit checklist.</p>
+            </div>
+          </div>
+          <div class="dp-card" style="max-width:720px">
+            <h3>Ready to publish your next game?</h3>
+            <p class="muted" style="font-size:0.9rem;line-height:1.6">
+              Our 4-step wizard supports single <code>.html</code> files, <code>.zip</code> archives, multi-file folders, and external embed URLs. Test your build in the sandboxed QA player before submitting.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+              <a href="index.html?open=submit" class="dp-btn dp-btn-primary">Launch 4-Step Submission Wizard →</a>
+              <button type="button" class="dp-btn dp-btn-secondary" data-dp-jump="guidelines">Review Quality Guidelines</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SDK DOCS -->
+        <section class="dp-page hidden" data-dp-section="sdk">
+          <div class="dp-page-head">
+            <div>
+              <h1>SDK &amp; Integration Docs</h1>
+              <p>Integrate Zorqade's lightweight HTML5 Ads &amp; Lifecycle SDK into your game.</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <a href="zorqade-sdk.js" download="zorqade-sdk.js" class="dp-btn dp-btn-secondary">Download zorqade-sdk.js</a>
+              <button type="button" class="dp-btn dp-btn-primary" id="dp-sdk-check-btn">Check SDK Status</button>
+            </div>
+          </div>
+
+          <div class="dp-card" style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+              <div>
+                <h3 style="margin:0 0 4px">SDK Connection Status</h3>
+                <p class="muted" style="margin:0;font-size:0.84rem" id="dp-sdk-status-text">Ready to verify zorqade-sdk.js availability.</p>
+              </div>
+              <span class="dp-badge live" id="dp-sdk-badge">Available</span>
+            </div>
+          </div>
+
+          <div class="dp-grid-equal">
+            <div class="dp-card">
+              <h3>1. Include SDK &amp; Notify Ready</h3>
+              <pre class="dp-code">&lt;script src="https://zorqade.vercel.app/zorqade-sdk.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  ZorqadeSDK.notifyReady();
+&lt;/script&gt;</pre>
+            </div>
+            <div class="dp-card">
+              <h3>2. Midgame / Interstitial Ad</h3>
+              <pre class="dp-code">await ZorqadeSDK.showInterstitial();
+resumeGameplay();</pre>
+            </div>
+            <div class="dp-card">
+              <h3>3. Rewarded Ad Callback</h3>
+              <pre class="dp-code">const res = await ZorqadeSDK.showRewarded();
+if (res.rewarded) {
+  grantExtraLife();
+}</pre>
+            </div>
+            <div class="dp-card">
+              <h3>4. Progress &amp; Mute Tip</h3>
+              <pre class="dp-code">// Save lightweight player progress locally
+localStorage.setItem("best_score", String(score));
+// Mute all audio elements when paused for an ad</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. QUALITY GUIDELINES -->
+        <section class="dp-page hidden" data-dp-section="guidelines">
+          <div class="dp-page-head">
+            <div><h1>Quality Guidelines</h1><p>QA criteria reviewed before a game moves to Full Launch.</p></div>
+          </div>
+          <div class="dp-grid-equal">
+            <div class="dp-card">
+              <h3>Technical &amp; Performance</h3>
+              <ul class="dp-checklist">
+                <li><span>✅</span><span>Build size under <strong>50 MB</strong> (recommended under 15 MB for fast load).</span></li>
+                <li><span>✅</span><span><code>index.html</code> placed at the root of the ZIP or folder upload.</span></li>
+                <li><span>✅</span><span>Zero fatal console errors or broken relative asset paths.</span></li>
+                <li><span>✅</span><span>Viewport meta tag included for responsive desktop &amp; mobile scaling.</span></li>
+              </ul>
+            </div>
+            <div class="dp-card">
+              <h3>Content &amp; UX Standards</h3>
+              <ul class="dp-checklist">
+                <li><span>✅</span><span>Original content you own the rights to publish.</span></li>
+                <li><span>✅</span><span>No malware, phishing, crypto-mining, or explicit content.</span></li>
+                <li><span>✅</span><span>Clear controls for both Desktop and Mobile players.</span></li>
+                <li><span>✅</span><span>Clean cover art without blurry scaling or misleading text.</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. BRAND ASSETS / SPECS -->
+        <section class="dp-page hidden" data-dp-section="assets">
+          <div class="dp-page-head">
+            <div><h1>Brand Assets &amp; Cover Specs</h1><p>Exact dimensions required for Zorqade thumbnails, icons, and store cards.</p></div>
+          </div>
+          <div class="dp-grid-3">
+            <div class="dp-card">
+              <div class="dp-spec-preview">16 : 9</div>
+              <h3>Landscape Cover</h3>
+              <p class="muted" style="font-size:0.84rem">1360×850 or 1280×720 px • JPG/PNG • Max 3 MB</p>
+              <button type="button" class="dp-btn dp-btn-secondary dp-btn-sm" data-dl-spec="landscape">Download Template</button>
+            </div>
+            <div class="dp-card">
+              <div class="dp-spec-preview" style="width:84px;margin:0 auto 10px">1 : 1</div>
+              <h3>Square Icon</h3>
+              <p class="muted" style="font-size:0.84rem">512×512 or 256×256 px • JPG/PNG • Max 3 MB</p>
+              <button type="button" class="dp-btn dp-btn-secondary dp-btn-sm" data-dl-spec="square">Download Template</button>
+            </div>
+            <div class="dp-card">
+              <div class="dp-spec-preview" style="width:58px;margin:0 auto 10px">2 : 3</div>
+              <h3>Portrait Cover</h3>
+              <p class="muted" style="font-size:0.84rem">600×900 px • JPG/PNG • Max 3 MB</p>
+              <button type="button" class="dp-btn dp-btn-secondary dp-btn-sm" data-dl-spec="portrait">Download Template</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. SUPPORT / FAQ -->
+        <section class="dp-page hidden" data-dp-section="support">
+          <div class="dp-page-head">
+            <div><h1>Support &amp; FAQ</h1><p>Quick answers for Zorqade developers.</p></div>
+            <a href="contact.html" class="dp-btn dp-btn-primary">Contact Support</a>
+          </div>
+          <div class="dp-grid-equal">
+            <div class="dp-card"><h3>How long does review take?</h3><p class="muted" style="font-size:0.88rem">Submitted games are checked for broken assets, sandbox safety, and responsiveness. You can preview builds immediately in QA Preview.</p></div>
+            <div class="dp-card"><h3>How do multi-file HTML5 games load?</h3><p class="muted" style="font-size:0.88rem">Upload a ZIP or folder with <code>index.html</code> at root. Relative CSS, JS, images, and audio load cleanly inside the sandboxed player.</p></div>
+            <div class="dp-card"><h3>When do payouts happen?</h3><p class="muted" style="font-size:0.88rem">Once your unpaid balance reaches the $100 minimum payout threshold and billing info is verified, payouts roll into the next cycle.</p></div>
+            <div class="dp-card"><h3>Can I update a live game?</h3><p class="muted" style="font-size:0.88rem">Yes — open <strong>My Games → Edit</strong>, upload your updated build, re-verify in QA Preview, and save.</p></div>
+          </div>
+        </section>
+
+        <!-- 8. REPORTS / ANALYTICS -->
+        <section class="dp-page hidden" data-dp-section="reports">
+          <div class="dp-page-head">
+            <div><h1>Reports &amp; Analytics</h1><p>Detailed performance metrics filtered by game and date range.</p></div>
+            <button type="button" class="dp-btn dp-btn-primary" id="dp-export-csv-btn">⬇ Export CSV</button>
+          </div>
+          <div class="dp-filters">
+            <select id="rep-game-filter" class="dp-select"><option value="all">All Games</option></select>
+            <select id="rep-range-filter" class="dp-select">
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+            </select>
+          </div>
+          <div class="dp-kpi-grid">
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Plays</span><span class="dp-kpi-val" id="rep-plays">0</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Unique Players</span><span class="dp-kpi-val" id="rep-unique">0</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Likes</span><span class="dp-kpi-val" id="rep-likes">0</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Est. Ad Impr.</span><span class="dp-kpi-val" id="rep-impr">0</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Est. eCPM</span><span class="dp-kpi-val" id="rep-ecpm">$1.80</span></div>
+            <div class="dp-kpi"><span class="dp-kpi-lbl">Est. Revenue</span><span class="dp-kpi-val" id="rep-rev">$0.00</span></div>
+          </div>
+          <div class="dp-card">
+            <h3>Game Breakdown</h3>
+            <div class="dp-table-wrap">
+              <table class="dp-table">
+                <thead><tr><th>Game</th><th>Plays</th><th>Likes</th><th>Comments</th><th>Est. Impr.</th><th>Est. Revenue</th></tr></thead>
+                <tbody id="rep-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. PAYMENTS / BILLING -->
+        <section class="dp-page hidden" data-dp-section="billing">
+          <div class="dp-page-head">
+            <div><h1>Payments &amp; Billing</h1><p>Manage payout methods, track thresholds, and download invoices.</p></div>
+          </div>
+          <div class="dp-grid-equal">
+            <div class="dp-card">
+              <h3>Unpaid Balance</h3>
+              <div style="font-family:var(--font-display);font-size:2rem;font-weight:700" class="tabular" id="bill-balance">$0.00</div>
+              <div class="dp-progress"><div class="dp-progress-fill" id="bill-progress" style="width:0%"></div></div>
+              <p class="muted" style="font-size:0.82rem;margin:0">Minimum payout threshold: <strong>$100.00</strong> (balances below threshold roll over automatically).</p>
+            </div>
+            <div class="dp-card">
+              <h3>Payout Setup</h3>
+              <form id="dp-billing-form">
+                <div class="dp-field">
+                  <label for="bill-method">Payout Method</label>
+                  <select id="bill-method" class="dp-select">
+                    <option value="PayPal">PayPal</option>
+                    <option value="Wire Transfer">Wire Transfer</option>
+                    <option value="ACH">ACH</option>
+                    <option value="eCheck">eCheck</option>
+                  </select>
+                </div>
+                <div class="dp-field">
+                  <label for="bill-account">Account / Email / IBAN</label>
+                  <input type="text" id="bill-account" class="dp-input" placeholder="you@paypal.com or bank reference" required />
+                </div>
+                <button type="submit" class="dp-btn dp-btn-primary">Save Payout Details</button>
+              </form>
+            </div>
+          </div>
+          <div class="dp-card">
+            <h3>Invoice &amp; Payout History</h3>
+            <div class="dp-table-wrap">
+              <table class="dp-table">
+                <thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Invoice</th></tr></thead>
+                <tbody id="bill-history-tbody">
+                  <tr><td colspan="4" class="muted" style="text-align:center;padding:20px">No invoices yet — payouts appear here once you reach the $100 threshold.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. PROFILE -->
+        <section class="dp-page hidden" data-dp-section="profile">
+          <div class="dp-page-head"><div><h1>Developer Profile</h1><p>Public name and info displayed on your published games.</p></div></div>
+          <div class="dp-card" style="max-width:620px">
+            <form id="dp-profile-form">
+              <div class="dp-field"><label for="prof-name">Display / Developer Name</label><input type="text" id="prof-name" class="dp-input" required /></div>
+              <div class="dp-field"><label for="prof-email">Email</label><input type="email" id="prof-email" class="dp-input" readonly /></div>
+              <div class="dp-field"><label for="prof-website">Website / Portfolio (optional)</label><input type="url" id="prof-website" class="dp-input" placeholder="https://..." /></div>
+              <div class="dp-field"><label for="prof-bio">Bio (optional)</label><textarea id="prof-bio" class="dp-textarea" rows="3" placeholder="Tell players about your games..."></textarea></div>
+              <button type="submit" class="dp-btn dp-btn-primary">Save Profile</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 11. ACCOUNT SETTINGS -->
+        <section class="dp-page hidden" data-dp-section="settings">
+          <div class="dp-page-head"><div><h1>Account Settings</h1><p>Notification preferences, security, and agreement status.</p></div></div>
+          <div class="dp-grid-equal">
+            <div class="dp-card">
+              <h3>Notification Preferences</h3>
+              <label style="display:flex;gap:10px;margin:10px 0;font-size:0.88rem"><input type="checkbox" id="set-notif-review" checked /> Game review &amp; QA status alerts</label>
+              <label style="display:flex;gap:10px;margin:10px 0;font-size:0.88rem"><input type="checkbox" id="set-notif-comments" checked /> New player comments</label>
+              <label style="display:flex;gap:10px;margin:10px 0;font-size:0.88rem"><input type="checkbox" id="set-notif-sdk" checked /> SDK updates &amp; announcements</label>
+              <button type="button" class="dp-btn dp-btn-primary dp-btn-sm" id="dp-save-prefs-btn" style="margin-top:8px">Save Preferences</button>
+            </div>
+            <div class="dp-card">
+              <h3>Agreements &amp; Legal</h3>
+              <p class="muted" style="font-size:0.86rem">Developer Terms accepted on registration.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+                <a href="terms.html" class="dp-btn dp-btn-ghost dp-btn-sm">Terms of Service</a>
+                <a href="privacy.html" class="dp-btn dp-btn-ghost dp-btn-sm">Privacy Policy</a>
+                <a href="about.html" class="dp-btn dp-btn-ghost dp-btn-sm">About Zorqade</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="dp-confirm-modal" class="dp-modal hidden" role="dialog" aria-modal="true">
+    <div class="dp-modal-bg" id="dp-confirm-bg"></div>
+    <div class="dp-modal-card">
+      <h3 id="dp-confirm-title" style="margin:0 0 8px">Confirm Action</h3>
+      <p class="muted" id="dp-confirm-msg" style="margin:0 0 18px;font-size:0.88rem">Are you sure?</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="dp-btn dp-btn-ghost" id="dp-confirm-cancel">Cancel</button>
+        <button type="button" class="dp-btn dp-btn-danger" id="dp-confirm-ok">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dp-toasts" class="dp-toasts"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="developer.js"></script>
+</body>
+</html>

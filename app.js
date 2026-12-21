@@ -750,6 +750,22 @@ function enterApp() {
   syncRoleUI();
   state.activeView = "discover";
   render();
+
+  // Handle deep-links from developer.html (?open=submit, ?edit=ID, ?play=ID)
+  const qp = new URLSearchParams(window.location.search);
+  const openParam = qp.get("open");
+  const editParam = qp.get("edit");
+  const playParam = qp.get("play");
+  if (openParam === "submit") {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    openUploadModal();
+  } else if (editParam) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    openUploadModal(editParam);
+  } else if (playParam) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    openPlayer(playParam);
+  }
 }
 
 function setActiveView(view) {
