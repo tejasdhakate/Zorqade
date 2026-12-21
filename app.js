@@ -1490,7 +1490,7 @@ function updateThumbPreview(dataUrl) {
     preview.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="Cover preview" />`;
     $("clear-thumb-btn").classList.remove("hidden");
   } else {
-    preview.innerHTML = `<span>Auto</span>`;
+    preview.innerHTML = `<span>Required</span>`;
     $("clear-thumb-btn").classList.add("hidden");
   }
 }
@@ -1694,6 +1694,18 @@ async function handleUploadSubmit(e) {
   } else if (!editId && !state.selectedHtmlContent) {
     showAuthError("upload-error", "Please upload a .html game file or switch to External Game URL.");
     return;
+  }
+
+  if (!state.selectedThumbDataUrl && !state.selectedThumbFile) {
+    showAuthError("upload-error", "Cover Image is required. Please upload a cover image.");
+    return;
+  }
+
+  for (let i = 0; i < 3; i++) {
+    if (!state.selectedScreenshots[i] && !state.selectedScreenshotFiles[i]) {
+      showAuthError("upload-error", `All 3 screenshots are required. Please upload the ${SS_NAMES[i]} screenshot.`);
+      return;
+    }
   }
 
   if (USE_SUPABASE) {
