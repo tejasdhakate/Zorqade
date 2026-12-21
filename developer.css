@@ -1,25 +1,25 @@
 :root {
-  --dp-bg: #080b14;
-  --dp-sidebar: #0d111e;
-  --dp-surface: #121728;
-  --dp-surface-2: #171d33;
-  --dp-border: rgba(255, 255, 255, 0.08);
-  --dp-border-strong: rgba(255, 255, 255, 0.16);
-  --dp-text: #f1f5ff;
-  --dp-muted: #93a0be;
-  --dp-purple: #7c5cff;
-  --dp-purple-hover: #9075ff;
-  --dp-teal: #14d4c8;
-  --dp-green: #2dd4a0;
-  --dp-amber: #fbbf24;
-  --dp-red: #ff5c7a;
+  --dp-bg: #0e0f14;
+  --dp-sidebar: #12141c;
+  --dp-surface: #161820;
+  --dp-surface-2: #1d202b;
+  --dp-border: rgba(255, 250, 240, 0.08);
+  --dp-border-strong: rgba(255, 250, 240, 0.16);
+  --dp-text: #f6f2e9;
+  --dp-muted: #9b988e;
+  --dp-purple: #f5b841;
+  --dp-purple-hover: #ffc75b;
+  --dp-teal: #2fd4b5;
+  --dp-green: #2fd4b5;
+  --dp-amber: #f5b841;
+  --dp-red: #ff6b6b;
   --sidebar-w: 252px;
   --sidebar-w-col: 72px;
   --topbar-h: 64px;
   --radius: 14px;
   --radius-sm: 9px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-display: "Syne", "Space Grotesk", "Inter", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -277,9 +277,9 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
   transition: all 0.14s ease;
 }
 .dp-btn-primary {
-  background: linear-gradient(135deg, var(--dp-purple), #5969ff);
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(124, 92, 255, 0.28);
+  background: linear-gradient(135deg, var(--dp-purple), #e89b2d);
+  color: #14120c;
+  box-shadow: 0 6px 18px rgba(245, 184, 65, 0.22);
 }
 .dp-btn-primary:hover { filter: brightness(1.08); }
 .dp-btn-secondary {

@@ -1,4 +1,4 @@
-/* Zorqade — Self-hosted Game Upload & Play Portal
+﻿/* Zorqade â€” Self-hosted Game Upload & Play Portal
  * Dual-mode backend:
  *  - Local Mode (default): localStorage + IndexedDB (zero setup)
  *  - Live Free Cloud Mode: Supabase (when config.js has SUPABASE_URL + SUPABASE_ANON_KEY)
@@ -45,13 +45,13 @@ const CATEGORY_GRADIENTS = {
 };
 
 const CATEGORY_EMOJIS = {
-  Arcade: "🕹️",
-  Action: "⚔️",
-  Puzzle: "🧩",
-  Racing: "🏎️",
-  Strategy: "♟️",
-  Sports: "⚽",
-  Other: "🎮",
+  Arcade: "ðŸ•¹ï¸",
+  Action: "âš”ï¸",
+  Puzzle: "ðŸ§©",
+  Racing: "ðŸŽï¸",
+  Strategy: "â™Ÿï¸",
+  Sports: "âš½",
+  Other: "ðŸŽ®",
 };
 
 // ==================== STATE ====================
@@ -64,6 +64,7 @@ let state = {
   plays: {},     // { [gameId]: number }
   activeView: "discover", // discover | favorites | developers
   activeCategory: "All",
+  activeMood: "All",
   searchQuery: "",
   sortBy: "popular",
   activeGameId: null,
@@ -275,7 +276,7 @@ function mapSupabaseGame(row) {
     status: row.status || "Published",
     buildSize: row.build_size || 0,
     gradient: CATEGORY_GRADIENTS[row.category] || CATEGORY_GRADIENTS.Other,
-    emoji: CATEGORY_EMOJIS[row.category] || "🎮",
+    emoji: CATEGORY_EMOJIS[row.category] || "ðŸŽ®",
     uploaderId: row.uploader_id,
     uploaderName: row.uploader_name || "Creator",
     plays: row.plays || 0,
@@ -399,12 +400,12 @@ function subscribeRealtimeStats() {
       if (likeBtn) {
         likeBtn.classList.toggle("liked", liked);
         const spans = likeBtn.querySelectorAll("span");
-        if (spans[0]) spans[0].textContent = liked ? "♥" : "♡";
+        if (spans[0]) spans[0].textContent = liked ? "â™¥" : "â™¡";
         if (spans[1]) spans[1].textContent = likes;
       }
       const metaSpan = card.querySelector(".card-footer > span");
       if (metaSpan) {
-        metaSpan.textContent = `${plays} plays • by ${g.uploaderName || "Creator"}`;
+        metaSpan.textContent = `${plays} plays â€¢ by ${g.uploaderName || "Creator"}`;
       }
     });
 
@@ -676,7 +677,7 @@ async function handleGoogleLogin() {
     return;
   }
   if (window.location.protocol === "file:") {
-    showToast("Google sign-in does not work on file:// — please open your live Vercel URL.", "error");
+    showToast("Google sign-in does not work on file:// â€” please open your live Vercel URL.", "error");
     return;
   }
   const redirectTo = window.location.origin + window.location.pathname;
@@ -691,7 +692,7 @@ async function handleGoogleLogin() {
 
 function handleDemoLogin() {
   if (USE_SUPABASE) {
-    showToast("Live cloud mode is active — please sign in or create a free account!", "info");
+    showToast("Live cloud mode is active â€” please sign in or create a free account!", "info");
     switchAuthTab("register");
     return;
   }
@@ -830,7 +831,7 @@ function renderHero() {
             <h1>${escapeHtml(game.title)}</h1>
             <div class="hero-meta">
               <span>${getPlayCount(game)} plays</span>
-              <span>•</span>
+              <span>â€¢</span>
               <span>${getLikesArray(game.id).length} likes</span>
             </div>
             <div class="hero-actions">
@@ -910,7 +911,7 @@ function renderDeveloperPortal() {
   }
 
   const devDisplayName = state.user.studioName || state.user.username;
-  $("dev-studio-badge").textContent = `${devDisplayName} • Developer`;
+  $("dev-studio-badge").textContent = `${devDisplayName} â€¢ Developer`;
   $("dev-dashboard-title").textContent = devDisplayName;
   $("dev-dashboard-bio").textContent =
     state.user.bio ||
@@ -989,7 +990,7 @@ function renderDeveloperAnalytics(myGames) {
           <td>
             <div class="dev-table-game">
               <strong>${escapeHtml(g.title)} <span class="status-badge ${badgeCls}" style="margin-left:4px">${escapeHtml(status)}</span></strong>
-              <small>${escapeHtml(g.category)} • ${formatDate(g.createdAt)}</small>
+              <small>${escapeHtml(g.category)} â€¢ ${formatDate(g.createdAt)}</small>
             </div>
           </td>
           <td>${plays}</td>
@@ -1183,6 +1184,22 @@ function getFilteredGames() {
     list = list.filter((g) => g.category === state.activeCategory);
   }
 
+  if (state.activeMood && state.activeMood !== "All") {
+    const m = state.activeMood;
+    list = list.filter((g) => {
+      const cat = String(g.category || "").toLowerCase();
+      const text = `${g.title} ${g.description} ${(g.tags || []).join(" ")}`.toLowerCase();
+      if (m === "2-Min Break") return ["arcade", "puzzle"].includes(cat) || text.includes("quick") || text.includes("snake");
+      if (m === "High-Score Rush") return ["arcade", "action"].includes(cat) || text.includes("score");
+      if (m === "Brain Teaser") return ["puzzle", "strategy"].includes(cat) || text.includes("brain");
+      if (m === "Chill & Cozy") return ["puzzle", "other"].includes(cat) || text.includes("chill") || text.includes("cozy");
+      if (m === "One-Hand Mobile") return (g.orientation === "Portrait" || g.orientation === "Both" || text.includes("mobile") || cat === "arcade");
+      if (m === "Fresh Drops") return (Date.now() - (g.createdAt || 0)) < 1000 * 60 * 60 * 24 * 14;
+      if (m === "Under 1 MB Wonders") return !g.buildSize || g.buildSize <= 1024 * 1024;
+      return true;
+    });
+  }
+
   const q = state.searchQuery.trim().toLowerCase();
   if (q) {
     list = list.filter((g) => {
@@ -1276,7 +1293,7 @@ function render() {
       const playsCount = getPlayCount(game);
       const isOwner = !game.isBuiltin && game.uploaderId === state.user?.id;
       const gradient = game.gradient || CATEGORY_GRADIENTS[game.category] || CATEGORY_GRADIENTS.Other;
-      const emoji = game.emoji || CATEGORY_EMOJIS[game.category] || "🎮";
+      const emoji = game.emoji || CATEGORY_EMOJIS[game.category] || "ðŸŽ®";
 
       const thumbHtml = game.thumbnailDataUrl
         ? `<img src="${escapeHtml(game.thumbnailDataUrl)}" alt="${escapeHtml(game.title)}" loading="lazy" />`
@@ -1291,26 +1308,26 @@ function render() {
             ${thumbHtml}
             <span class="card-cat">${escapeHtml(game.category)}</span>
             ${isOwner ? `<span class="card-badge-own">Uploaded</span>` : ""}
-            <div class="card-play-overlay"><span class="play-circle">▶</span></div>
+            <div class="card-play-overlay"><span class="play-circle">â–¶</span></div>
           </div>
           <div class="card-body">
             <div class="card-title-row">
               <h3 class="card-title" data-play="${escapeHtml(game.id)}">${escapeHtml(game.title)}</h3>
               <button type="button" class="card-like-btn ${liked ? "liked" : ""}" data-like="${escapeHtml(game.id)}" aria-label="Like ${escapeHtml(game.title)}">
-                <span>${liked ? "♥" : "♡"}</span>
+                <span>${liked ? "â™¥" : "â™¡"}</span>
                 <span>${likesCount}</span>
               </button>
             </div>
             <p class="card-desc">${escapeHtml(game.description)}</p>
             <div class="card-footer">
-              <span>${playsCount} plays • by ${escapeHtml(game.uploaderName || "Creator")}</span>
+              <span>${playsCount} plays â€¢ by ${escapeHtml(game.uploaderName || "Creator")}</span>
               ${
                 isOwner
                   ? `<div class="card-actions-inline">
                        <button type="button" class="link-btn" data-edit="${escapeHtml(game.id)}">Edit</button>
                        <button type="button" class="link-btn" style="color:#ff8ea1" data-delete="${escapeHtml(game.id)}">Delete</button>
                      </div>`
-                  : `<button type="button" class="link-btn" data-play="${escapeHtml(game.id)}">Play →</button>`
+                  : `<button type="button" class="link-btn" data-play="${escapeHtml(game.id)}">Play â†’</button>`
               }
             </div>
           </div>
@@ -1354,7 +1371,7 @@ async function toggleLike(gameId) {
 
 function updatePlayerLikeUI(gameId) {
   const liked = isLikedByMe(gameId);
-  $("player-like-icon").textContent = liked ? "♥" : "♡";
+  $("player-like-icon").textContent = liked ? "â™¥" : "â™¡";
   $("player-like-label").textContent = liked ? "Liked" : "Like";
   $("player-like-count").textContent = getLikesArray(gameId).length;
   $("player-like-btn").classList.toggle("liked", liked);
@@ -1536,6 +1553,9 @@ async function openPlayer(gameId) {
 
   updatePlayerLikeUI(game.id);
   renderComments(game.id);
+  if (typeof renderReactions === "function") renderReactions(game.id);
+  if (typeof renderUpNextQueue === "function") renderUpNextQueue(game.id);
+  if (typeof recordPassportPlay === "function") recordPassportPlay(game);
 
   $("player-modal").classList.remove("hidden");
   document.body.style.overflow = "hidden";
@@ -1655,7 +1675,7 @@ function bindAdBridgeEvents() {
         await navigator.clipboard.writeText(text);
         showToast("Ads SDK code snippet copied!", "success");
       } catch {
-        showToast("Could not copy automatically — please select and copy the snippet.", "info");
+        showToast("Could not copy automatically â€” please select and copy the snippet.", "info");
       }
     });
   }
@@ -1872,7 +1892,7 @@ async function saveWizardGame(forceDraft = false) {
   if (!forceDraft) {
     const failed = window.ZorqadeWizard.renderChecklist().filter((item) => !item.pass);
     if (failed.length) {
-      window.ZorqadeWizard.showError(`Please complete required items: ${failed.map((f) => f.label).join(" • ")}`);
+      window.ZorqadeWizard.showError(`Please complete required items: ${failed.map((f) => f.label).join(" â€¢ ")}`);
       window.ZorqadeWizard.goToStep(4);
       return;
     }
@@ -1987,7 +2007,7 @@ async function saveWizardGame(forceDraft = false) {
         status: finalStatus,
         buildSize: p.buildSize,
         gradient: CATEGORY_GRADIENTS[p.category] || CATEGORY_GRADIENTS.Other,
-        emoji: CATEGORY_EMOJIS[p.category] || "🎮",
+        emoji: CATEGORY_EMOJIS[p.category] || "ðŸŽ®",
         uploaderId: state.user.id,
         uploaderName: state.user.studioName || state.user.username,
         plays: editId ? (state.customGames.find((g) => g.id === editId)?.plays || 0) : 0,
@@ -2192,6 +2212,7 @@ function bindEvents() {
     if (state.activeGameId) toggleLike(state.activeGameId);
   });
   $("comment-form").addEventListener("submit", handleCommentSubmit);
+  if (typeof bindFlagshipEvents === "function") bindFlagshipEvents();
 
   // Modal backdrops
   document.querySelectorAll(".modal-backdrop").forEach((bd) =>
@@ -2275,3 +2296,236 @@ async function init() {
 }
 
 init();
+
+// ==================== FLAGSHIP ARCADE INTERACTIONS ====================
+const REACTIONS_KEY = "zq_reactions_v1";
+const PASSPORT_KEY = "zq_passport_v1";
+
+function loadPassport() {
+  try {
+    return JSON.parse(localStorage.getItem(PASSPORT_KEY)) || { xp: 0, recent: [], streak: 1, lastDay: "", commented: false };
+  } catch {
+    return { xp: 0, recent: [], streak: 1, lastDay: "", commented: false };
+  }
+}
+
+function savePassport(p) {
+  try { localStorage.setItem(PASSPORT_KEY, JSON.stringify(p)); } catch { /* ignore */ }
+}
+
+function recordPassportPlay(game) {
+  if (!game) return;
+  const p = loadPassport();
+  const today = new Date().toISOString().slice(0, 10);
+  if (p.lastDay !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    p.streak = p.lastDay === yesterday ? (p.streak || 0) + 1 : 1;
+    p.lastDay = today;
+  }
+  p.xp = (p.xp || 0) + 25;
+  p.recent = [{ id: game.id, title: game.title, category: game.category, at: Date.now() }, ...(p.recent || []).filter((r) => r.id !== game.id)].slice(0, 8);
+  savePassport(p);
+}
+
+function openPassportModal() {
+  const p = loadPassport();
+  const lvl = Math.floor((p.xp || 0) / 100) + 1;
+  const curXp = (p.xp || 0) % 100;
+  $("passport-title").textContent = `Player Level ${lvl}`;
+  $("passport-xp-label").textContent = `${curXp} / 100 XP to Level ${lvl + 1}`;
+  $("passport-xp-fill").style.width = `${curXp}%`;
+  $("passport-streak").textContent = `${p.streak || 1} day${(p.streak || 1) === 1 ? "" : "s"}`;
+  $("passport-played-count").textContent = (p.recent || []).length;
+  $("passport-saved-count").textContent = getAllGames().filter((g) => isLikedByMe(g.id)).length;
+
+  const hour = new Date().getHours();
+  const badges = [
+    { icon: "ðŸ•¹ï¸", name: "First Play", desc: "Played your first game", earned: (p.recent || []).length >= 1 },
+    { icon: "ðŸ§­", name: "3-Game Explorer", desc: "Tried 3 different games", earned: (p.recent || []).length >= 3 },
+    { icon: "ðŸŒ™", name: "Night Owl", desc: "Played late night", earned: (p.recent || []).length >= 1 && (hour >= 21 || hour <= 5) },
+    { icon: "â­", name: "Supporter", desc: "Liked at least 1 game", earned: getAllGames().some((g) => isLikedByMe(g.id)) },
+  ];
+  $("passport-badges").innerHTML = badges
+    .map((b) => `<div class="passport-badge ${b.earned ? "earned" : ""}"><strong>${b.icon} ${b.name}</strong><div class="muted" style="font-size:0.74rem">${b.desc}</div></div>`)
+    .join("");
+
+  $("passport-recent").innerHTML = (p.recent || []).length
+    ? p.recent.map((r) => `<button type="button" class="cmdk-item" data-passport-play="${escapeHtml(r.id)}"><span>ðŸŽ® ${escapeHtml(r.title)}</span><small>${escapeHtml(r.category)}</small></button>`).join("")
+    : `<p class="muted" style="font-size:0.84rem;margin:0">No games played yet.</p>`;
+
+  $("passport-modal").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closePassportModal() {
+  $("passport-modal").classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function launchSurpriseGame() {
+  const all = getAllGames();
+  if (!all.length) return showToast("No games available yet.", "info");
+  const pick = all[Math.floor(Math.random() * all.length)];
+  openPlayer(pick.id);
+  showToast(`âœ¦ Launching ${pick.title}!`, "success");
+}
+
+function renderReactions(gameId) {
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(REACTIONS_KEY)) || {}; } catch { store = {}; }
+  const gReacts = store[gameId] || {};
+  document.querySelectorAll("#player-reactions .reaction-pill").forEach((btn) => {
+    const key = btn.dataset.react;
+    const entry = gReacts[key] || { count: 0, active: false };
+    btn.classList.toggle("active", Boolean(entry.active));
+    const span = btn.querySelector("span");
+    if (span) span.textContent = entry.count || 0;
+  });
+}
+
+function renderUpNextQueue(currentId) {
+  const strip = $("player-upnext-strip");
+  if (!strip) return;
+  const others = getAllGames().filter((g) => g.id !== currentId).slice(0, 6);
+  strip.innerHTML = others
+    .map((g) => {
+      const thumb = g.thumbnailDataUrl
+        ? `<img src="${escapeHtml(g.thumbnailDataUrl)}" alt="${escapeHtml(g.title)}" />`
+        : `<div style="width:100%;height:100%;background:${escapeHtml(g.gradient || CATEGORY_GRADIENTS.Other)};display:flex;align-items:center;justify-content:center;font-size:1.5rem">${g.emoji || "ðŸŽ®"}</div>`;
+      return `<div class="upnext-card" data-upnext-play="${escapeHtml(g.id)}"><div class="upnext-thumb">${thumb}</div><div class="upnext-meta"><strong>${escapeHtml(g.title)}</strong><span class="muted">${escapeHtml(g.category)}</span></div></div>`;
+    })
+    .join("");
+}
+
+let cmdkIdx = 0;
+let cmdkItems = [];
+
+function renderCmdkList(query = "") {
+  const q = query.trim().toLowerCase();
+  const gameHits = getAllGames()
+    .filter((g) => !q || `${g.title} ${g.category} ${(g.tags || []).join(" ")}`.toLowerCase().includes(q))
+    .slice(0, 7)
+    .map((g) => ({ label: `ðŸŽ® ${g.title}`, sub: g.category, action: () => openPlayer(g.id) }));
+  const shortcuts = [
+    { label: "âœ¦ Surprise Me (Random Game)", sub: "Action", action: launchSurpriseGame },
+    { label: "ðŸªª Open Arcade Passport", sub: "Profile", action: openPassportModal },
+    { label: "âš¡ Open Developer Portal", sub: "Studio", action: () => (window.location.href = "developer.html") },
+  ].filter((s) => !q || s.label.toLowerCase().includes(q));
+  cmdkItems = [...gameHits, ...shortcuts];
+  cmdkIdx = 0;
+
+  const list = $("cmdk-list");
+  list.innerHTML = cmdkItems.length
+    ? cmdkItems.map((it, i) => `<button type="button" class="cmdk-item ${i === 0 ? "active" : ""}" data-cmdk-idx="${i}"><span>${escapeHtml(it.label)}</span><small>${escapeHtml(it.sub)}</small></button>`).join("")
+    : `<p class="muted" style="text-align:center;padding:18px;font-size:0.86rem">No matches found.</p>`;
+}
+
+function openCmdk() {
+  $("cmdk-input").value = "";
+  renderCmdkList("");
+  $("cmdk-modal").classList.remove("hidden");
+  setTimeout(() => $("cmdk-input").focus(), 40);
+}
+
+function closeCmdk() {
+  $("cmdk-modal").classList.add("hidden");
+}
+
+function bindFlagshipEvents() {
+  $("mood-pills")?.addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-mood]");
+    if (!pill) return;
+    document.querySelectorAll("#mood-pills .mood-pill").forEach((p) => p.classList.remove("active"));
+    pill.classList.add("active");
+    state.activeMood = pill.dataset.mood;
+    render();
+  });
+
+  $("surprise-me-btn")?.addEventListener("click", launchSurpriseGame);
+  $("mb-surprise-btn")?.addEventListener("click", launchSurpriseGame);
+  $("open-passport-btn")?.addEventListener("click", openPassportModal);
+  $("mb-passport-btn")?.addEventListener("click", openPassportModal);
+  $("passport-close-btn")?.addEventListener("click", closePassportModal);
+  $("passport-recent")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-passport-play]");
+    if (btn) { closePassportModal(); openPlayer(btn.dataset.passportPlay); }
+  });
+
+  $("player-theater-btn")?.addEventListener("click", () => {
+    document.querySelector(".player-shell")?.classList.toggle("theater-mode");
+  });
+
+  $("player-share-btn")?.addEventListener("click", async () => {
+    if (!state.activeGameId) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}?play=${encodeURIComponent(state.activeGameId)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast("Game link copied to clipboard!", "success");
+    } catch {
+      showToast(shareUrl, "info");
+    }
+  });
+
+  $("player-reactions")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-react]");
+    if (!btn || !state.activeGameId) return;
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem(REACTIONS_KEY)) || {}; } catch { store = {}; }
+    if (!store[state.activeGameId]) store[state.activeGameId] = {};
+    const cur = store[state.activeGameId][btn.dataset.react] || { count: 0, active: false };
+    cur.active = !cur.active;
+    cur.count = Math.max(0, cur.count + (cur.active ? 1 : -1));
+    store[state.activeGameId][btn.dataset.react] = cur;
+    localStorage.setItem(REACTIONS_KEY, JSON.stringify(store));
+    renderReactions(state.activeGameId);
+  });
+
+  $("player-upnext-strip")?.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-upnext-play]");
+    if (card) openPlayer(card.dataset.upnextPlay);
+  });
+
+  document.querySelectorAll("[data-mb-view]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-mb-view]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      setActiveView(btn.dataset.mbView);
+    })
+  );
+
+  // Command Palette (Cmd+K / Ctrl+K / '/')
+  $("cmdk-close-btn")?.addEventListener("click", closeCmdk);
+  $("cmdk-input")?.addEventListener("input", (e) => renderCmdkList(e.target.value));
+  $("cmdk-list")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cmdk-idx]");
+    if (!btn) return;
+    const item = cmdkItems[Number(btn.dataset.cmdkIdx)];
+    closeCmdk();
+    item?.action?.();
+  });
+  $("cmdk-input")?.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); cmdkIdx = Math.min(cmdkItems.length - 1, cmdkIdx + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); cmdkIdx = Math.max(0, cmdkIdx - 1); }
+    else if (e.key === "Enter" && cmdkItems[cmdkIdx]) { e.preventDefault(); const it = cmdkItems[cmdkIdx]; closeCmdk(); it.action(); return; }
+    else return;
+    document.querySelectorAll("#cmdk-list .cmdk-item").forEach((el, i) => el.classList.toggle("active", i === cmdkIdx));
+  });
+
+  document.querySelectorAll(".modal-backdrop").forEach((bd) =>
+    bd.addEventListener("click", () => {
+      if (bd.dataset.close === "cmdk-modal") closeCmdk();
+      if (bd.dataset.close === "passport-modal") closePassportModal();
+    })
+  );
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if ($("cmdk-modal").classList.contains("hidden")) openCmdk();
+      else closeCmdk();
+    } else if (e.key === "Escape") {
+      if (!$("cmdk-modal").classList.contains("hidden")) closeCmdk();
+      if (!$("passport-modal").classList.contains("hidden")) closePassportModal();
+    }
+  });
+}

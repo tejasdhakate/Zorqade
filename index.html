@@ -6,7 +6,7 @@
   <title>Zorqade — Upload & Play Games</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -220,10 +220,13 @@
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.3-4.3"></path>
           </svg>
-          <input type="search" id="search-input" placeholder="Search games, genres, tags..." aria-label="Search games" />
+          <input type="search" id="search-input" placeholder="Search games, moods, tags..." aria-label="Search games" />
+          <span class="kbd-hint">⌘K</span>
         </div>
 
         <div class="nav-right">
+          <button type="button" class="btn surprise-btn btn-sm" id="surprise-me-btn" title="Launch a random game">✦ Surprise Me</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="open-passport-btn" title="Arcade Passport">Passport</button>
           <button type="button" class="btn btn-primary hidden" id="open-upload-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -484,6 +487,17 @@
           </div>
         </div>
 
+        <div class="mood-pills" id="mood-pills" aria-label="Mood and time filters">
+          <button type="button" class="mood-pill active" data-mood="All">All Vibes</button>
+          <button type="button" class="mood-pill" data-mood="2-Min Break">2-Min Break</button>
+          <button type="button" class="mood-pill" data-mood="High-Score Rush">High-Score Rush</button>
+          <button type="button" class="mood-pill" data-mood="Brain Teaser">Brain Teaser</button>
+          <button type="button" class="mood-pill" data-mood="Chill & Cozy">Chill &amp; Cozy</button>
+          <button type="button" class="mood-pill" data-mood="One-Hand Mobile">One-Hand Mobile</button>
+          <button type="button" class="mood-pill" data-mood="Fresh Drops">Fresh Drops</button>
+          <button type="button" class="mood-pill" data-mood="Under 1 MB Wonders">Under 1 MB Wonders</button>
+        </div>
+
         <div class="category-pills" id="category-pills">
           <button type="button" class="pill active" data-cat="All">All</button>
           <button type="button" class="pill" data-cat="Arcade">Arcade</button>
@@ -533,6 +547,8 @@
         </div>
         <div class="player-controls">
           <button type="button" class="btn btn-ghost btn-sm" id="player-restart-btn" title="Restart Game">↻ Restart</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="player-theater-btn" title="Theater Mode">▭ Theater</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="player-share-btn" title="Share Link">↗ Share</button>
           <button type="button" class="btn btn-ghost btn-sm" id="player-fullscreen-btn" title="Fullscreen">⛶ Fullscreen</button>
           <button type="button" class="btn btn-ghost btn-sm" id="player-close-btn" aria-label="Close player">✕ Close</button>
         </div>
@@ -588,6 +604,13 @@
             </div>
           </div>
 
+          <div class="reactions-row" id="player-reactions">
+            <button type="button" class="reaction-pill" data-react="hooked">🔥 Hooked <span>0</span></button>
+            <button type="button" class="reaction-pill" data-react="clever">🧠 Clever <span>0</span></button>
+            <button type="button" class="reaction-pill" data-react="gorgeous">✨ Gorgeous <span>0</span></button>
+            <button type="button" class="reaction-pill" data-react="audio">🎧 Great Audio <span>0</span></button>
+          </div>
+
           <h3>About this game</h3>
           <p id="player-desc" class="muted" style="white-space:pre-line"></p>
 
@@ -612,6 +635,11 @@
           </form>
           <div id="comments-list" class="comments-list"></div>
         </div>
+      </div>
+
+      <div class="upnext-section" id="player-upnext-section">
+        <h3>Up Next</h3>
+        <div class="upnext-strip" id="player-upnext-strip"></div>
       </div>
     </div>
   </div>
@@ -938,6 +966,53 @@
       </form>
     </div>
   </div>
+
+  <!-- COMMAND PALETTE (Cmd+K) -->
+  <div id="cmdk-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Quick search">
+    <div class="modal-backdrop" data-close="cmdk-modal"></div>
+    <div class="cmdk-card">
+      <div class="cmdk-input-wrap">
+        <span>🔍</span>
+        <input type="text" id="cmdk-input" placeholder="Search games, categories, or jump to Studio..." autocomplete="off" />
+        <button type="button" class="icon-close-btn" id="cmdk-close-btn" aria-label="Close search">✕</button>
+      </div>
+      <div class="cmdk-list" id="cmdk-list"></div>
+    </div>
+  </div>
+
+  <!-- ARCADE PASSPORT MODAL -->
+  <div id="passport-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Arcade Passport">
+    <div class="modal-backdrop" data-close="passport-modal"></div>
+    <div class="passport-card">
+      <div class="wizard-header">
+        <div>
+          <span class="hero-badge" style="margin-bottom:6px">Arcade Passport</span>
+          <h2 id="passport-title" style="margin:0">Player Level 1</h2>
+          <p class="muted" id="passport-xp-label">0 / 100 XP to next level</p>
+        </div>
+        <button type="button" class="icon-close-btn" id="passport-close-btn" aria-label="Close passport">✕</button>
+      </div>
+      <div class="passport-xp-bar"><div class="passport-xp-fill" id="passport-xp-fill" style="width:0%"></div></div>
+      <div style="display:flex;gap:14px;font-size:0.84rem;margin:10px 0 16px" class="muted">
+        <span>🔥 Streak: <strong id="passport-streak" style="color:var(--text)">1 day</strong></span>
+        <span>🎮 Played: <strong id="passport-played-count" style="color:var(--text)">0</strong></span>
+        <span>♥ Saved: <strong id="passport-saved-count" style="color:var(--text)">0</strong></span>
+      </div>
+      <h3 style="margin:0 0 8px;font-family:var(--font-display);font-size:0.98rem">Badges</h3>
+      <div class="passport-badges" id="passport-badges"></div>
+      <h3 style="margin:14px 0 8px;font-family:var(--font-display);font-size:0.98rem">Recently Played</h3>
+      <div id="passport-recent" style="display:grid;gap:6px"></div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM TAB BAR -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile quick navigation">
+    <button type="button" class="mb-btn active" data-mb-view="discover"><span>🎮</span>Discover</button>
+    <button type="button" class="mb-btn" data-mb-view="favorites"><span>♥</span>Saved</button>
+    <button type="button" class="mb-btn" id="mb-surprise-btn"><span>✦</span>Surprise</button>
+    <button type="button" class="mb-btn" id="mb-passport-btn"><span>🪪</span>Passport</button>
+    <a href="developer.html" class="mb-btn" style="text-decoration:none"><span>⚡</span>Studio</a>
+  </nav>
 
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
