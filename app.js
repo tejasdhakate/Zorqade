@@ -611,7 +611,8 @@ function syncRoleUI() {
   $("open-upload-btn").classList.toggle("hidden", !dev);
   $("nav-become-dev-btn").classList.toggle("hidden", dev);
   $("dropdown-upload-btn").classList.toggle("hidden", !dev);
-  $("hero-upload-btn").textContent = dev ? "Publish a Game" : "Become a Developer";
+  const heroUploadBtn = $("hero-upload-btn");
+  if (heroUploadBtn) heroUploadBtn.textContent = dev ? "Publish a Game" : "Become a Developer";
 
   const roleEl = $("dropdown-role");
   roleEl.textContent = dev ? "Developer" : "Player";
@@ -651,33 +652,111 @@ function updateCounts() {
   $("auth-stat-games").textContent = all.length;
 }
 
+let heroAutoTimer = null;
+let heroSlideIndex = 0;
+
+function stopHeroAutoScroll() {
+  if (heroAutoTimer) {
+    clearInterval(heroAutoTimer);
+    heroAutoTimer = null;
+  }
+}
+
 function renderHero() {
   const hero = $("hero-banner");
+  const slider = $("hero-slider");
+  const dotsWrap = $("hero-dots");
+  if (!hero || !slider || !dotsWrap) return;
+
   if (state.activeView !== "discover" || state.searchQuery.trim() !== "") {
     hero.classList.add("hidden");
+    stopHeroAutoScroll();
     return;
   }
+
   const all = getAllGames();
   if (!all.length) {
     hero.classList.add("hidden");
+    stopHeroAutoScroll();
     return;
   }
-  const featured = [...all].sort((a, b) => getPlayCount(b) - getPlayCount(a))[0];
+
   hero.classList.remove("hidden");
-  $("hero-title").textContent = featured.title;
-  $("hero-desc").textContent = featured.description;
-  $("hero-category").textContent = featured.category;
-  $("hero-plays").textContent = `${getPlayCount(featured)} plays`;
-  $("hero-likes").textContent = `${getLikesArray(featured.id).length} likes`;
 
-  const heroBg = $("hero-bg");
-  if (featured.thumbnailDataUrl) {
-    heroBg.style.backgroundImage = `url("${featured.thumbnailDataUrl}")`;
-  } else {
-    heroBg.style.backgroundImage = featured.gradient || CATEGORY_GRADIENTS[featured.category] || CATEGORY_GRADIENTS.Other;
+  slider.innerHTML = all
+    .map((game) => {
+      const bgStyle = game.thumbnailDataUrl
+        ? `background-image:url('${escapeHtml(game.thumbnailDataUrl)}')`
+        : `background-image:${escapeHtml(game.gradient || CATEGORY_GRADIENTS[game.category] || CATEGORY_GRADIENTS.Other)}`;
+      return `
+        <div class="hero-slide">
+          <div class="hero-bg" style="${bgStyle}"></div>
+          <div class="hero-content">
+            <span class="hero-badge">${escapeHtml(game.category)}</span>
+            <h1>${escapeHtml(game.title)}</h1>
+            <div class="hero-meta">
+              <span>${getPlayCount(game)} plays</span>
+              <span>•</span>
+              <span>${getLikesArray(game.id).length} likes</span>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-lg" data-hero-play="${escapeHtml(game.id)}">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                Play Now
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  dotsWrap.innerHTML = all
+    .map(
+      (game, i) =>
+        `<button type="button" class="hero-dot ${i === 0 ? "active" : ""}" data-hero-dot="${i}" aria-label="Show ${escapeHtml(game.title)}"></button>`
+    )
+    .join("");
+
+  const setActiveDot = (idx) => {
+    dotsWrap.querySelectorAll(".hero-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+  };
+
+  const goToSlide = (idx) => {
+    heroSlideIndex = idx;
+    slider.scrollTo({ top: idx * slider.clientHeight, behavior: "smooth" });
+    setActiveDot(idx);
+  };
+
+  slider.scrollTop = 0;
+  heroSlideIndex = 0;
+
+  slider.onclick = (e) => {
+    const playBtn = e.target.closest("[data-hero-play]");
+    if (playBtn) openPlayer(playBtn.dataset.heroPlay);
+  };
+
+  slider.onscroll = () => {
+    const h = slider.clientHeight || 1;
+    const idx = Math.round(slider.scrollTop / h);
+    if (idx !== heroSlideIndex) {
+      heroSlideIndex = idx;
+      setActiveDot(idx);
+    }
+  };
+
+  dotsWrap.onclick = (e) => {
+    const dot = e.target.closest("[data-hero-dot]");
+    if (dot) goToSlide(Number(dot.dataset.heroDot));
+  };
+
+  stopHeroAutoScroll();
+  if (all.length > 1) {
+    heroAutoTimer = setInterval(() => {
+      if (hero.matches(":hover")) return;
+      goToSlide((heroSlideIndex + 1) % all.length);
+    }, 4000);
   }
-
-  $("hero-play-btn").onclick = () => openPlayer(featured.id);
 }
 
 function renderDeveloperPortal() {
@@ -1953,7 +2032,10 @@ function bindEvents() {
   // Upload & Developer triggers
   $("open-upload-btn").addEventListener("click", () => openUploadModal());
   $("nav-become-dev-btn").addEventListener("click", () => setActiveView("developers"));
-  $("hero-upload-btn").addEventListener("click", () => (isDeveloper() ? openUploadModal() : setActiveView("developers")));
+  const heroUploadBtn = $("hero-upload-btn");
+  if (heroUploadBtn) {
+    heroUploadBtn.addEventListener("click", () => (isDeveloper() ? openUploadModal() : setActiveView("developers")));
+  }
   $("dev-publish-btn").addEventListener("click", () => openUploadModal());
   $("dev-template-btn").addEventListener("click", downloadStarterTemplate);
   $("dev-onboard-template-btn").addEventListener("click", downloadStarterTemplate);
