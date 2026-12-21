@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zorqade — Upload & Play Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- AUTH VIEW (Login / Register) -->
+  <section id="auth-view" class="auth-screen">
+    <div class="auth-backdrop">
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <div class="auth-container">
+      <!-- Left Showcase Panel -->
+      <div class="auth-showcase">
+        <div class="brand-logo brand-logo-lg">
+          <span class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+            </svg>
+          </span>
+          <span>Zorqade</span>
+        </div>
+
+        <h1 class="showcase-title">Upload, Share &amp; Play Games Instantly.</h1>
+        <p class="showcase-subtitle">
+          Your personal arcade hub for browser games. Upload HTML5 games, play straight in a sandboxed player, track plays, and build your collection.
+        </p>
+
+        <div class="showcase-features">
+          <div class="feature-item">
+            <span class="feature-badge">01</span>
+            <div>
+              <strong>Instant Browser Player</strong>
+              <p>Play HTML5 &amp; embed games fullscreen in a safe sandbox.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-badge">02</span>
+            <div>
+              <strong>One-Click Game Upload</strong>
+              <p>Upload single `.html` games or paste an external game URL.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-badge">03</span>
+            <div>
+              <strong>Creator Studio &amp; Library</strong>
+              <p>Manage your uploads, favorites, ratings, and comments.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-stats">
+          <div>
+            <span class="stat-val" id="auth-stat-games">3</span>
+            <span class="stat-label">Ready Games</span>
+          </div>
+          <div>
+            <span class="stat-val">HTML5</span>
+            <span class="stat-label">Sandboxed Play</span>
+          </div>
+          <div>
+            <span class="stat-val">Free</span>
+            <span class="stat-label">Self-Hosted</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Card -->
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" novalidate>
+          <h2>Welcome back</h2>
+          <p class="auth-desc">Sign in to access your games and upload studio.</p>
+
+          <div class="form-group">
+            <label for="login-email">Email or Username</label>
+            <input type="text" id="login-email" placeholder="you@example.com" autocomplete="username" required />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required />
+              <button type="button" class="toggle-pw" data-target="login-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <div class="form-row-between">
+            <label class="checkbox-label">
+              <input type="checkbox" id="login-remember" checked />
+              <span>Keep me signed in</span>
+            </label>
+            <button type="button" class="link-btn" id="forgot-pw-btn">Forgot password?</button>
+          </div>
+
+          <p id="login-error" class="form-error hidden"></p>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+
+          <div class="auth-divider"><span>or</span></div>
+
+          <button type="button" class="btn btn-google btn-block" data-google-login>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <button type="button" id="demo-login-btn" class="btn btn-secondary btn-block">
+            Continue with Demo Account
+          </button>
+          <p class="auth-hint">Demo: <code>demo@zorqade.gg</code> / <code>demo1234</code></p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden" novalidate>
+          <h2>Create your account</h2>
+          <p class="auth-desc">Start uploading and playing games in seconds.</p>
+
+          <div class="form-group">
+            <label for="reg-username">Username</label>
+            <input type="text" id="reg-username" placeholder="e.g. PixelRider" autocomplete="username" required minlength="3" maxlength="24" />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="reg-password" placeholder="At least 6 characters" autocomplete="new-password" required minlength="6" />
+              <button type="button" class="toggle-pw" data-target="reg-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-confirm">Confirm Password</label>
+            <div class="password-wrap">
+              <input type="password" id="reg-confirm" placeholder="Re-enter your password" autocomplete="new-password" required />
+              <button type="button" class="toggle-pw" data-target="reg-confirm" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <p id="register-error" class="form-error hidden"></p>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+
+          <div class="auth-divider"><span>or</span></div>
+
+          <button type="button" class="btn btn-google btn-block" data-google-login>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>Sign up with Google</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN PORTAL APP -->
+  <div id="app-view" class="app-shell hidden">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="nav-inner">
+        <div class="nav-left">
+          <button type="button" class="brand-logo" id="logo-home-btn">
+            <span class="logo-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+              </svg>
+            </span>
+            <span>Zorqade</span>
+          </button>
+
+          <nav class="nav-links" aria-label="Main navigation">
+            <button type="button" class="nav-link active" data-view="discover">Discover</button>
+            <button type="button" class="nav-link" data-view="favorites">Favorites <span class="nav-count" id="nav-fav-count">0</span></button>
+            <button type="button" class="nav-link" data-view="developers">Developers <span class="nav-count" id="nav-upload-count">0</span></button>
+          </nav>
+        </div>
+
+        <div class="nav-search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="search" id="search-input" placeholder="Search games, genres, tags..." aria-label="Search games" />
+        </div>
+
+        <div class="nav-right">
+          <button type="button" class="btn btn-primary hidden" id="open-upload-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Upload Game</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="nav-become-dev-btn">
+            <span>Become a Developer</span>
+          </button>
+
+          <div class="user-menu-wrap">
+            <button type="button" class="user-pill" id="user-menu-btn" aria-expanded="false">
+              <span class="user-avatar" id="user-avatar">P</span>
+              <span class="user-name" id="user-name">Player</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="user-dropdown hidden" id="user-dropdown">
+              <div class="dropdown-header">
+                <strong id="dropdown-username">Player</strong>
+                <span id="dropdown-email">player@example.com</span>
+                <span class="role-pill" id="dropdown-role">Player</span>
+              </div>
+              <button type="button" class="dropdown-item" data-view-jump="developers">Developer Section</button>
+              <button type="button" class="dropdown-item" data-view-jump="favorites">Saved Favorites</button>
+              <button type="button" class="dropdown-item hidden" id="dropdown-upload-btn">Upload New Game</button>
+              <div class="dropdown-sep"></div>
+              <button type="button" class="dropdown-item danger" id="logout-btn">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile nav tabs -->
+    <div class="mobile-nav">
+      <button type="button" class="nav-link active" data-view="discover">Discover</button>
+      <button type="button" class="nav-link" data-view="favorites">Favorites</button>
+      <button type="button" class="nav-link" data-view="developers">Developers</button>
+    </div>
+
+    <main class="main-content">
+      <!-- Featured Hero (only on Discover) -->
+      <section id="hero-banner" class="hero-banner">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-content">
+          <span class="hero-badge">Featured Game</span>
+          <h1 id="hero-title">Neon Snake</h1>
+          <p id="hero-desc">Classic arcade snake reimagined with smooth glow visuals, escalating speed, and instant keyboard or touch controls.</p>
+          <div class="hero-meta">
+            <span id="hero-category">Arcade</span>
+            <span>•</span>
+            <span id="hero-plays">0 plays</span>
+            <span>•</span>
+            <span id="hero-likes">0 likes</span>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="hero-play-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              Play Now
+            </button>
+            <button type="button" class="btn btn-ghost btn-lg" id="hero-upload-btn">Developers: Publish a Game</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Developer Portal Section (only on Developers view) -->
+      <section id="developer-portal" class="dev-portal hidden">
+        <!-- Non-Developer Onboarding Gate -->
+        <div id="dev-onboarding" class="dev-onboard-card hidden">
+          <div class="dev-onboard-info">
+            <span class="hero-badge">Developer Access Required</span>
+            <h1>Create Your Developer Account</h1>
+            <p class="muted">
+              Regular player accounts can browse, play, like, and comment on games. To upload and publish your own HTML5 games on Zorqade, first activate your free <strong>Developer Account</strong>.
+            </p>
+            <div class="dev-benefits">
+              <div class="dev-benefit">✓ Publish HTML5 (<code>.html</code>) games or embed URLs</div>
+              <div class="dev-benefit">✓ Manage, edit, and delete your published games</div>
+              <div class="dev-benefit">✓ Track plays, likes, and player comments</div>
+              <div class="dev-benefit">✓ Download our ready-to-edit starter game template</div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="dev-onboard-template-btn">
+              Download Starter Template (.html)
+            </button>
+          </div>
+
+          <form id="dev-register-form" class="dev-register-form" novalidate>
+            <h3>Register as Developer</h3>
+            <p class="muted" style="font-size:0.86rem;margin:0 0 16px;">Your current account (<strong id="dev-reg-email">user</strong>) will be upgraded to a Developer account.</p>
+
+            <div class="form-group">
+              <label for="dev-studio-input">Studio / Developer Name *</label>
+              <input type="text" id="dev-studio-input" placeholder="e.g. Nova Arcade Studio" minlength="3" maxlength="36" required />
+            </div>
+
+            <div class="form-group">
+              <label for="dev-website-input">Portfolio or Website (optional)</label>
+              <input type="url" id="dev-website-input" placeholder="https://yourstudio.com" />
+            </div>
+
+            <div class="form-group">
+              <label for="dev-bio-input">Short Developer Bio (optional)</label>
+              <textarea id="dev-bio-input" rows="2" placeholder="What kind of games do you build?" maxlength="200"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="dev-agree-check" required />
+                <span>I agree to publish safe, original HTML5 games that follow Zorqade guidelines.</span>
+              </label>
+            </div>
+
+            <p id="dev-register-error" class="form-error hidden"></p>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Create Developer Account</button>
+          </form>
+        </div>
+
+        <!-- Unlocked Developer Dashboard (for registered Developers only) -->
+        <div id="dev-dashboard" class="hidden">
+          <div class="dev-hero">
+            <div class="dev-hero-text">
+              <span class="hero-badge" id="dev-studio-badge">Verified Developer</span>
+              <h1 id="dev-dashboard-title">Developer Portal</h1>
+              <p class="muted" id="dev-dashboard-bio">
+                Publish HTML5 browser games instantly. Upload a single <code>.html</code> game file or paste an embed URL, add a cover image, and share it in the arcade.
+              </p>
+              <div class="dev-hero-actions">
+                <button type="button" class="btn btn-primary btn-lg" id="dev-publish-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  Publish New Game
+                </button>
+                <button type="button" class="btn btn-secondary btn-lg" id="dev-template-btn">
+                  Download Starter Template (.html)
+                </button>
+              </div>
+            </div>
+
+            <div class="dev-stats-grid">
+              <div class="dev-stat-card">
+                <span class="dev-stat-num" id="dev-stat-published">0</span>
+                <span class="dev-stat-lbl">Your Published Games</span>
+              </div>
+              <div class="dev-stat-card">
+                <span class="dev-stat-num" id="dev-stat-plays">0</span>
+                <span class="dev-stat-lbl">Your Total Plays</span>
+              </div>
+              <div class="dev-stat-card">
+                <span class="dev-stat-num" id="dev-stat-likes">0</span>
+                <span class="dev-stat-lbl">Your Total Likes</span>
+              </div>
+              <div class="dev-stat-card">
+                <span class="dev-stat-num" id="dev-stat-total">0</span>
+                <span class="dev-stat-lbl">All Portal Games</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dev-guides-grid">
+            <div class="dev-guide-card">
+              <h3>1. Build or Prepare</h3>
+              <p class="muted">Create a single self-contained <code>.html</code> game (HTML + CSS + JS in one file), or host your game externally on HTTPS with iframe embedding allowed.</p>
+            </div>
+            <div class="dev-guide-card">
+              <h3>2. Upload &amp; Describe</h3>
+              <p class="muted">Click <strong>Publish New Game</strong>, choose a category, add clear player controls, tags, and an optional cover image (auto-generated if left blank).</p>
+            </div>
+            <div class="dev-guide-card">
+              <h3>3. Sandbox &amp; Live Play</h3>
+              <p class="muted">Games run safely inside an isolated iframe (<code>16:9</code> player with fullscreen). You can edit or delete your published games anytime below.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Heading & Filters -->
+      <section class="toolbar">
+        <div class="toolbar-top">
+          <div>
+            <h2 id="section-title">All Games</h2>
+            <p id="section-subtitle" class="muted">Browse playable HTML5 games and community uploads.</p>
+          </div>
+          <div class="sort-wrap">
+            <label for="sort-select">Sort by</label>
+            <select id="sort-select">
+              <option value="popular">Most Played</option>
+              <option value="liked">Most Liked</option>
+              <option value="newest">Newest</option>
+              <option value="title">A – Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="category-pills" id="category-pills">
+          <button type="button" class="pill active" data-cat="All">All</button>
+          <button type="button" class="pill" data-cat="Arcade">Arcade</button>
+          <button type="button" class="pill" data-cat="Action">Action</button>
+          <button type="button" class="pill" data-cat="Puzzle">Puzzle</button>
+          <button type="button" class="pill" data-cat="Racing">Racing</button>
+          <button type="button" class="pill" data-cat="Strategy">Strategy</button>
+          <button type="button" class="pill" data-cat="Sports">Sports</button>
+          <button type="button" class="pill" data-cat="Other">Other</button>
+        </div>
+      </section>
+
+      <!-- Games Grid -->
+      <section id="games-grid" class="games-grid" aria-live="polite"></section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">🎮</div>
+        <h3 id="empty-title">No games found</h3>
+        <p id="empty-desc">Try another search or upload your first game to get started.</p>
+        <button type="button" class="btn btn-primary" id="empty-action-btn">Upload a Game</button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span><strong>Zorqade</strong> — Self-hosted HTML5 Game Portal</span>
+        <span class="muted">Built for instant upload &amp; sandboxed browser play</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- GAME PLAYER MODAL -->
+  <div id="player-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div class="modal-backdrop" data-close="player-modal"></div>
+    <div class="player-shell">
+      <div class="player-topbar">
+        <div class="player-title-wrap">
+          <span class="player-cat-badge" id="player-category">Arcade</span>
+          <h2 id="player-title">Game Title</h2>
+          <span class="muted" id="player-uploader">by Zorqade</span>
+        </div>
+        <div class="player-controls">
+          <button type="button" class="btn btn-ghost btn-sm" id="player-restart-btn" title="Restart Game">↻ Restart</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="player-fullscreen-btn" title="Fullscreen">⛶ Fullscreen</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="player-close-btn" aria-label="Close player">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="player-stage-wrap" id="player-stage-wrap">
+        <iframe
+          id="game-iframe"
+          title="Game Player"
+          sandbox="allow-scripts allow-pointer-lock allow-forms"
+          allow="fullscreen; gamepad"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div class="player-details">
+        <div class="player-info-col">
+          <div class="player-actions-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="player-like-btn">
+              <span id="player-like-icon">♡</span>
+              <span id="player-like-label">Like</span>
+              (<span id="player-like-count">0</span>)
+            </button>
+            <span class="meta-chip" id="player-plays-chip">0 plays</span>
+            <span class="meta-chip" id="player-date-chip">Today</span>
+            <div class="owner-actions hidden" id="player-owner-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="player-edit-btn">Edit</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="player-delete-btn">Delete</button>
+            </div>
+          </div>
+
+          <h3>About this game</h3>
+          <p id="player-desc" class="muted"></p>
+
+          <div class="controls-box">
+            <strong>Controls &amp; Tips</strong>
+            <p id="player-controls-text" class="muted">Use keyboard or mouse inside the game window.</p>
+          </div>
+
+          <div id="player-tags" class="tags-row"></div>
+        </div>
+
+        <div class="player-comments-col">
+          <h3>Comments (<span id="comments-count">0</span>)</h3>
+          <form id="comment-form" class="comment-form">
+            <input type="text" id="comment-input" placeholder="Write a comment about this game..." maxlength="280" required />
+            <button type="submit" class="btn btn-primary btn-sm">Post</button>
+          </form>
+          <div id="comments-list" class="comments-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD / EDIT GAME MODAL -->
+  <div id="upload-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+    <div class="modal-backdrop" data-close="upload-modal"></div>
+    <div class="upload-shell">
+      <div class="upload-header">
+        <div>
+          <h2 id="upload-modal-title">Upload a Game</h2>
+          <p class="muted">Publish a playable HTML5 game file or embed URL to Zorqade.</p>
+        </div>
+        <button type="button" class="icon-close-btn" id="upload-close-btn" aria-label="Close upload modal">✕</button>
+      </div>
+
+      <form id="upload-form" class="upload-form" novalidate>
+        <input type="hidden" id="edit-game-id" value="" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="game-title-input">Game Title *</label>
+            <input type="text" id="game-title-input" placeholder="e.g. Cyber Drift" maxlength="60" required />
+          </div>
+
+          <div class="form-group">
+            <label for="game-category-input">Category *</label>
+            <select id="game-category-input" required>
+              <option value="Arcade">Arcade</option>
+              <option value="Action">Action</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Racing">Racing</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Sports">Sports</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="game-desc-input">Description *</label>
+          <textarea id="game-desc-input" rows="3" placeholder="Tell players what your game is about..." maxlength="500" required></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="game-controls-input">Controls</label>
+            <input type="text" id="game-controls-input" placeholder="e.g. Arrow keys to move, Space to jump" maxlength="160" />
+          </div>
+
+          <div class="form-group">
+            <label for="game-tags-input">Tags (comma separated)</label>
+            <input type="text" id="game-tags-input" placeholder="retro, fast, high-score" maxlength="120" />
+          </div>
+        </div>
+
+        <div class="source-switch" id="source-switch">
+          <button type="button" class="source-tab active" data-source="file">Upload HTML5 File (.html)</button>
+          <button type="button" class="source-tab" data-source="url">External Game URL</button>
+        </div>
+
+        <div id="source-file-panel" class="form-group">
+          <label class="dropzone" for="game-file-input" id="game-dropzone">
+            <input type="file" id="game-file-input" accept=".html,.htm,text/html" />
+            <div class="dropzone-content">
+              <span class="dropzone-icon">⬆</span>
+              <strong id="game-file-label">Click or drag &amp; drop your .html game file</strong>
+              <span class="muted">Single-file HTML5/JS/CSS games run instantly in the sandboxed player.</span>
+            </div>
+          </label>
+        </div>
+
+        <div id="source-url-panel" class="form-group hidden">
+          <label for="game-url-input">Game Embed URL</label>
+          <input type="url" id="game-url-input" placeholder="https://example.com/my-game/index.html" />
+          <span class="field-hint">Must allow embedding in an iframe (HTTPS recommended).</span>
+        </div>
+
+        <div class="form-group">
+          <label for="game-thumb-input">Cover Image (optional)</label>
+          <div class="thumb-upload-row">
+            <div class="thumb-preview" id="thumb-preview">
+              <span>Auto</span>
+            </div>
+            <div class="thumb-upload-actions">
+              <input type="file" id="game-thumb-input" accept="image/*" />
+              <span class="field-hint">PNG, JPG, WebP, or GIF. Leave empty to generate a gradient cover.</span>
+              <button type="button" class="link-btn hidden" id="clear-thumb-btn">Remove image</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="upload-error" class="form-error hidden"></p>
+
+        <div class="upload-footer">
+          <button type="button" class="btn btn-ghost" id="upload-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-lg" id="upload-submit-btn">Publish Game</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="games-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
