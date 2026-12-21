@@ -770,6 +770,11 @@ function enterApp() {
 }
 
 function setActiveView(view) {
+  // Registered developers go straight to the full Developer Portal
+  if (view === "developers" && isDeveloper()) {
+    window.location.href = "developer.html";
+    return;
+  }
   state.activeView = view;
   document.querySelectorAll(".nav-link[data-view]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === view);
@@ -911,11 +916,16 @@ function renderDeveloperPortal() {
   }
 
   const devDisplayName = state.user.studioName || state.user.username;
-  $("dev-studio-badge").textContent = `${devDisplayName} • Developer`;
-  $("dev-dashboard-title").textContent = devDisplayName;
-  $("dev-dashboard-bio").textContent =
-    state.user.bio ||
-    "Publish HTML5 browser games instantly. Upload a single .html game file or paste an embed URL, add a cover image, and share it in the arcade.";
+  const badgeEl = $("dev-studio-badge");
+  const titleEl = $("dev-dashboard-title");
+  const bioEl = $("dev-dashboard-bio");
+  if (badgeEl) badgeEl.textContent = `${devDisplayName} • Developer`;
+  if (titleEl) titleEl.textContent = devDisplayName;
+  if (bioEl) {
+    bioEl.textContent =
+      state.user.bio ||
+      "Publish HTML5 browser games instantly. Upload a single .html game file or paste an embed URL, add a cover image, and share it in the arcade.";
+  }
 
   const myGames = state.customGames.filter((g) => g.uploaderId === state.user?.id);
   const myPlays = myGames.reduce((sum, g) => sum + getPlayCount(g), 0);
@@ -923,12 +933,12 @@ function renderDeveloperPortal() {
   const myComments = myGames.reduce((sum, g) => sum + (state.comments[g.id]?.length || 0), 0);
   const engagement = myPlays > 0 ? Math.round(((myLikes + myComments) / myPlays) * 100) : 0;
 
-  $("dev-stat-published").textContent = myGames.length;
-  $("dev-stat-plays").textContent = myPlays;
-  $("dev-stat-likes").textContent = myLikes;
-  $("dev-stat-comments").textContent = myComments;
-  $("dev-stat-engagement").textContent = `${engagement}%`;
-  $("dev-stat-total").textContent = getAllGames().length;
+  if ($("dev-stat-published")) $("dev-stat-published").textContent = myGames.length;
+  if ($("dev-stat-plays")) $("dev-stat-plays").textContent = myPlays;
+  if ($("dev-stat-likes")) $("dev-stat-likes").textContent = myLikes;
+  if ($("dev-stat-comments")) $("dev-stat-comments").textContent = myComments;
+  if ($("dev-stat-engagement")) $("dev-stat-engagement").textContent = `${engagement}%`;
+  if ($("dev-stat-total")) $("dev-stat-total").textContent = getAllGames().length;
 
   renderDeveloperAnalytics(myGames);
 }
@@ -1067,8 +1077,8 @@ async function handleDeveloperRegister(e) {
   $("dev-register-error").classList.add("hidden");
   $("dev-register-form").reset();
   syncRoleUI();
-  render();
-  showToast(`Developer account created! Welcome, ${studioName}.`, "success");
+  showToast(`Developer account created! Opening Developer Portal...`, "success");
+  setTimeout(() => (window.location.href = "developer.html"), 500);
 }
 
 function downloadStarterTemplate() {
@@ -2147,10 +2157,10 @@ function bindEvents() {
   if (heroUploadBtn) {
     heroUploadBtn.addEventListener("click", () => (isDeveloper() ? openUploadModal() : setActiveView("developers")));
   }
-  $("dev-publish-btn").addEventListener("click", () => openUploadModal());
-  $("dev-template-btn").addEventListener("click", downloadStarterTemplate);
-  $("dev-onboard-template-btn").addEventListener("click", downloadStarterTemplate);
-  $("dev-register-form").addEventListener("submit", handleDeveloperRegister);
+  $("dev-publish-btn")?.addEventListener("click", () => openUploadModal());
+  $("dev-template-btn")?.addEventListener("click", downloadStarterTemplate);
+  $("dev-onboard-template-btn")?.addEventListener("click", downloadStarterTemplate);
+  $("dev-register-form")?.addEventListener("submit", handleDeveloperRegister);
   $("upload-close-btn").addEventListener("click", closeUploadModal);
   const draftSaveBtn = $("wiz-save-draft-btn");
   if (draftSaveBtn) draftSaveBtn.addEventListener("click", () => saveWizardGame(true));
