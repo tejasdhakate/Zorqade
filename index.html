@@ -540,7 +540,7 @@
         <iframe
           id="game-iframe"
           title="Game Player"
-          sandbox="allow-scripts allow-pointer-lock allow-forms"
+          sandbox="allow-scripts allow-same-origin allow-pointer-lock"
           allow="fullscreen; gamepad"
           allowfullscreen
         ></iframe>
@@ -614,137 +614,324 @@
     </div>
   </div>
 
-  <!-- UPLOAD / EDIT GAME MODAL -->
+  <!-- 4-STEP GAME SUBMISSION WIZARD MODAL -->
   <div id="upload-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
     <div class="modal-backdrop" data-close="upload-modal"></div>
-    <div class="upload-shell">
-      <div class="upload-header">
+    <div class="wizard-shell">
+      <div class="wizard-header">
         <div>
-          <h2 id="upload-modal-title">Upload a Game</h2>
-          <p class="muted">Publish a playable HTML5 game file or embed URL to Zorqade.</p>
+          <h2 id="upload-modal-title">Submit a Game</h2>
+          <p class="muted" id="wizard-autosave-status">Draft auto-save enabled</p>
         </div>
-        <button type="button" class="icon-close-btn" id="upload-close-btn" aria-label="Close upload modal">✕</button>
+        <button type="button" class="icon-close-btn" id="upload-close-btn" aria-label="Close submission wizard">✕</button>
       </div>
 
-      <form id="upload-form" class="upload-form" novalidate>
+      <!-- Stepper -->
+      <div class="wizard-stepper" role="tablist" aria-label="Submission steps">
+        <button type="button" class="wiz-step active" data-wiz-step="1"><span class="wiz-num">1</span><span class="wiz-lbl">Upload / Build</span></button>
+        <button type="button" class="wiz-step" data-wiz-step="2"><span class="wiz-num">2</span><span class="wiz-lbl">QA Preview</span></button>
+        <button type="button" class="wiz-step" data-wiz-step="3"><span class="wiz-num">3</span><span class="wiz-lbl">Details &amp; Assets</span></button>
+        <button type="button" class="wiz-step" data-wiz-step="4"><span class="wiz-num">4</span><span class="wiz-lbl">Submit &amp; Manage</span></button>
+      </div>
+
+      <form id="upload-form" class="wizard-body" novalidate>
         <input type="hidden" id="edit-game-id" value="" />
 
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="game-title-input">Game Title *</label>
-            <input type="text" id="game-title-input" placeholder="e.g. Cyber Drift" maxlength="60" required />
-          </div>
-
-          <div class="form-group">
-            <label for="game-category-input">Category *</label>
-            <select id="game-category-input" required>
-              <option value="Arcade">Arcade</option>
-              <option value="Action">Action</option>
-              <option value="Puzzle">Puzzle</option>
-              <option value="Racing">Racing</option>
-              <option value="Strategy">Strategy</option>
-              <option value="Sports">Sports</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <div class="label-row">
-            <label for="game-desc-input">Description *</label>
-            <span class="word-counter muted" id="desc-word-counter">0 / 1000 words</span>
-          </div>
-          <textarea id="game-desc-input" rows="5" placeholder="Write up to 1,000 words telling players about your game, features, power-ups, and tips..." required></textarea>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="game-controls-input">Controls</label>
-            <input type="text" id="game-controls-input" placeholder="e.g. Arrow keys to move, Space to jump" maxlength="160" />
-          </div>
-
-          <div class="form-group">
-            <label for="game-tags-input">Tags (comma separated)</label>
-            <input type="text" id="game-tags-input" placeholder="retro, fast, high-score" maxlength="120" />
-          </div>
-        </div>
-
-        <div class="source-switch" id="source-switch">
-          <button type="button" class="source-tab active" data-source="file">Upload HTML5 File (.html)</button>
-          <button type="button" class="source-tab" data-source="url">External Game URL</button>
-        </div>
-
-        <div id="source-file-panel" class="form-group">
-          <label class="dropzone" for="game-file-input" id="game-dropzone">
-            <input type="file" id="game-file-input" accept=".html,.htm,text/html" />
-            <div class="dropzone-content">
-              <span class="dropzone-icon">⬆</span>
-              <strong id="game-file-label">Click or drag &amp; drop your .html game file</strong>
-              <span class="muted">Single-file HTML5/JS/CSS games run instantly in the sandboxed player.</span>
+        <!-- STEP 1: UPLOAD / BUILD -->
+        <section class="wiz-panel" data-wiz-panel="1">
+          <div class="form-grid">
+            <div class="form-group">
+              <div class="label-row">
+                <label for="game-title-input">Game Name *</label>
+                <span class="word-counter muted" id="title-char-counter">0 / 35 chars</span>
+              </div>
+              <input type="text" id="game-title-input" placeholder="e.g. Solar Kite" maxlength="35" required />
             </div>
-          </label>
-        </div>
 
-        <div id="source-url-panel" class="form-group hidden">
-          <label for="game-url-input">Game Embed URL</label>
-          <input type="url" id="game-url-input" placeholder="https://example.com/my-game/index.html" />
-          <span class="field-hint">Must allow embedding in an iframe (HTTPS recommended).</span>
-        </div>
-
-        <div class="form-group">
-          <label for="game-thumb-input">Cover Image *</label>
-          <div class="thumb-upload-row">
-            <div class="thumb-preview" id="thumb-preview">
-              <span>Required</span>
-            </div>
-            <div class="thumb-upload-actions">
-              <input type="file" id="game-thumb-input" accept="image/*" />
-              <span class="field-hint">Required. PNG, JPG, WebP, or GIF (under 3 MB).</span>
-              <button type="button" class="link-btn hidden" id="clear-thumb-btn">Remove image</button>
+            <div class="form-group">
+              <label for="game-engine-input">Game Engine *</label>
+              <select id="game-engine-input" required>
+                <option value="HTML5">HTML5</option>
+                <option value="Unity WebGL">Unity WebGL</option>
+                <option value="Godot">Godot</option>
+                <option value="Construct">Construct</option>
+                <option value="Other">Other</option>
+              </select>
             </div>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label>Game Screenshots (All 3 Aspect Ratios Required *)</label>
-          <div class="screenshots-upload-grid">
-            <div class="ss-slot">
-              <div class="ss-preview ss-ratio-16x9" id="ss-preview-0"><span>16:9</span></div>
-              <div class="ss-meta">
-                <strong>Landscape (16:9)</strong>
-                <small class="muted">e.g. 1280×720 px</small>
-                <input type="file" id="ss-input-0" accept="image/*" data-ss-index="0" />
-                <button type="button" class="link-btn hidden" id="ss-clear-0" data-ss-clear="0">Remove</button>
+          <div class="form-group">
+            <label for="game-slug-input">Game ID (Auto-generated)</label>
+            <div class="copy-input-row">
+              <input type="text" id="game-slug-input" readonly />
+              <button type="button" class="btn btn-secondary btn-sm" id="copy-slug-btn">Copy</button>
+            </div>
+          </div>
+
+          <div class="source-switch source-switch-3" id="source-switch">
+            <button type="button" class="source-tab active" data-source="file">Single HTML / ZIP</button>
+            <button type="button" class="source-tab" data-source="folder">Multi-File / Folder</button>
+            <button type="button" class="source-tab" data-source="url">External URL</button>
+          </div>
+
+          <div id="source-file-panel" class="form-group">
+            <label class="dropzone" for="game-file-input" id="game-dropzone">
+              <input type="file" id="game-file-input" accept=".html,.htm,.zip,text/html,application/zip" />
+              <div class="dropzone-content">
+                <span class="dropzone-icon">⬆</span>
+                <strong id="game-file-label">Click or drag &amp; drop .html or .zip build</strong>
+                <span class="muted">ZIP archives extract securely with <code>index.html</code> at root (max 50 MB).</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="source-folder-panel" class="form-group hidden">
+            <div class="folder-btn-row">
+              <label class="btn btn-secondary" for="game-folder-input">Select Build Folder</label>
+              <input type="file" id="game-folder-input" webkitdirectory directory multiple class="hidden" />
+              <label class="btn btn-ghost" for="game-multi-input">Or Pick Multiple Files</label>
+              <input type="file" id="game-multi-input" multiple class="hidden" />
+            </div>
+            <span class="field-hint" id="folder-file-label">Include <code>index.html</code>, CSS, JS, images, and audio files.</span>
+          </div>
+
+          <div id="source-url-panel" class="form-group hidden">
+            <label for="game-url-input">Game Embed URL</label>
+            <input type="url" id="game-url-input" placeholder="https://example.com/my-game/index.html" />
+            <span class="field-hint">HTTPS URL that allows iframe embedding.</span>
+          </div>
+
+          <div class="build-summary-bar hidden" id="build-summary-bar">
+            <span id="build-summary-status" class="status-badge published">Ready</span>
+            <span id="build-summary-info" class="muted">0 files • 0 KB</span>
+          </div>
+
+          <div class="form-group">
+            <label>Progress Save Method</label>
+            <div class="radio-chips">
+              <label class="radio-chip"><input type="radio" name="progress-save" value="None" checked /><span>None</span></label>
+              <label class="radio-chip"><input type="radio" name="progress-save" value="SDK Data Module" /><span>SDK Data Module</span></label>
+              <label class="radio-chip"><input type="radio" name="progress-save" value="Backend Account" /><span>Backend Account</span></label>
+              <label class="radio-chip"><input type="radio" name="progress-save" value="LocalStorage" /><span>LocalStorage</span></label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Features</label>
+            <div class="toggle-grid">
+              <label class="toggle-item"><input type="checkbox" id="feat-mobile" checked /><span>Supports Mobile Devices</span></label>
+              <label class="toggle-item"><input type="checkbox" id="feat-multiplayer" /><span>Online Multiplayer</span></label>
+              <label class="toggle-item"><input type="checkbox" id="feat-mute" checked /><span>SDK Audio Mute</span></label>
+              <label class="toggle-item"><input type="checkbox" id="feat-distribute" checked /><span>Allow Distribution</span></label>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="game-orientation-input">Orientation</label>
+              <select id="game-orientation-input">
+                <option value="Landscape">Landscape</option>
+                <option value="Portrait">Portrait</option>
+                <option value="Both">Both</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="game-width-input">Viewport Width (px)</label>
+              <input type="number" id="game-width-input" value="1280" min="320" max="3840" />
+            </div>
+            <div class="form-group">
+              <label for="game-height-input">Viewport Height (px)</label>
+              <input type="number" id="game-height-input" value="720" min="240" max="2160" />
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: QA PREVIEW & LIVE PLAYER -->
+        <section class="wiz-panel hidden" data-wiz-panel="2">
+          <div class="qa-toolbar">
+            <div class="qa-stats">
+              <span class="status-badge" id="qa-load-badge">Not Tested</span>
+              <span class="meta-chip" id="qa-size-chip">0 KB</span>
+              <span class="meta-chip" id="qa-files-chip">0 files</span>
+            </div>
+            <div class="qa-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="qa-restart-btn">↻ Restart</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="qa-fullscreen-btn">⛶ Fullscreen</button>
+            </div>
+          </div>
+
+          <div class="qa-toggles">
+            <label class="toggle-item"><input type="checkbox" id="qa-toggle-sdk" /><span>SDK Debug</span></label>
+            <label class="toggle-item"><input type="checkbox" id="qa-toggle-mute" /><span>Mute Audio Test</span></label>
+            <label class="toggle-item"><input type="checkbox" id="qa-toggle-mobile" /><span>Simulate Mobile Viewport</span></label>
+          </div>
+
+          <div class="qa-stage-outer" id="qa-stage-outer">
+            <div class="qa-stage-inner" id="qa-stage-inner">
+              <iframe
+                id="qa-iframe"
+                title="QA Game Preview"
+                sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+                allow="fullscreen; gamepad"
+              ></iframe>
+            </div>
+          </div>
+
+          <div class="qa-logs-card">
+            <div class="qa-log-tabs">
+              <button type="button" class="qa-log-tab active" data-qa-tab="console">Console / Runtime Log (<span id="qa-console-count">0</span>)</button>
+              <button type="button" class="qa-log-tab" data-qa-tab="warnings">Warnings (<span id="qa-warn-count">0</span>)</button>
+            </div>
+            <div id="qa-console-pane" class="qa-log-pane"></div>
+            <div id="qa-warnings-pane" class="qa-log-pane hidden"></div>
+          </div>
+        </section>
+
+        <!-- STEP 3: DETAILS & ASSETS -->
+        <section class="wiz-panel hidden" data-wiz-panel="3">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="game-category-input">Category / Main Tag *</label>
+              <select id="game-category-input" required>
+                <option value="Arcade">Arcade</option>
+                <option value="Action">Action</option>
+                <option value="Puzzle">Puzzle</option>
+                <option value="Racing">Racing</option>
+                <option value="Strategy">Strategy</option>
+                <option value="Sports">Sports</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="game-tags-input">Extra Tags (comma separated, max 10)</label>
+              <input type="text" id="game-tags-input" placeholder="retro, fast, high-score, indie" maxlength="160" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="game-short-desc-input">Short Description *</label>
+              <span class="word-counter muted" id="short-desc-counter">0 / 120 chars</span>
+            </div>
+            <input type="text" id="game-short-desc-input" placeholder="One catchy line describing your game..." maxlength="120" required />
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="game-desc-input">Full Description * (100–1000 chars)</label>
+              <span class="word-counter muted" id="desc-word-counter">0 / 1000 chars</span>
+            </div>
+            <textarea id="game-desc-input" rows="4" placeholder="Describe gameplay, objectives, power-ups, and why players will love it (min 100 chars)..." maxlength="1000" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="game-controls-input">How to Play / Controls (Desktop + Mobile)</label>
+              <span class="word-counter muted" id="controls-char-counter">0 / 500 chars</span>
+            </div>
+            <textarea id="game-controls-input" rows="2" placeholder="Desktop: Arrow keys / WASD to move, Space to jump. Mobile: Tap or swipe." maxlength="500"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Cover Art &amp; Icon * (JPG / PNG, max 3 MB each)</label>
+            <div class="assets-upload-grid">
+              <div class="ss-slot">
+                <div class="ss-preview ss-ratio-16x9" id="thumb-preview"><span>16:9</span></div>
+                <div class="ss-meta">
+                  <strong>Landscape Cover *</strong>
+                  <small class="muted" id="thumb-dim-info">16:9 (e.g. 1360×850)</small>
+                  <input type="file" id="game-thumb-input" accept="image/png,image/jpeg" />
+                  <button type="button" class="link-btn hidden" id="clear-thumb-btn">Remove</button>
+                </div>
+              </div>
+
+              <div class="ss-slot">
+                <div class="ss-preview ss-ratio-1x1" id="icon-preview"><span>1:1</span></div>
+                <div class="ss-meta">
+                  <strong>Square Icon *</strong>
+                  <small class="muted" id="icon-dim-info">256×256 or 512×512</small>
+                  <input type="file" id="game-icon-input" accept="image/png,image/jpeg" />
+                  <button type="button" class="link-btn hidden" id="clear-icon-btn">Remove</button>
+                </div>
+              </div>
+
+              <div class="ss-slot">
+                <div class="ss-preview ss-ratio-2x3" id="portrait-preview"><span>2:3</span></div>
+                <div class="ss-meta">
+                  <strong>Portrait Cover *</strong>
+                  <small class="muted" id="portrait-dim-info">2:3 (e.g. 600×900)</small>
+                  <input type="file" id="game-portrait-input" accept="image/png,image/jpeg" />
+                  <button type="button" class="link-btn hidden" id="clear-portrait-btn">Remove</button>
+                </div>
               </div>
             </div>
+          </div>
 
-            <div class="ss-slot">
-              <div class="ss-preview ss-ratio-1x1" id="ss-preview-1"><span>1:1</span></div>
-              <div class="ss-meta">
-                <strong>Square (1:1)</strong>
-                <small class="muted">e.g. 1080×1080 px</small>
-                <input type="file" id="ss-input-1" accept="image/*" data-ss-index="1" />
-                <button type="button" class="link-btn hidden" id="ss-clear-1" data-ss-clear="1">Remove</button>
-              </div>
+          <div class="form-group">
+            <div class="label-row">
+              <label>Gameplay Screenshots * (Upload 3–5 JPG/PNG images)</label>
+              <span class="word-counter muted" id="ss-count-label">0 / 5 uploaded</span>
             </div>
-
-            <div class="ss-slot">
-              <div class="ss-preview ss-ratio-9x16" id="ss-preview-2"><span>9:16</span></div>
-              <div class="ss-meta">
-                <strong>Portrait (9:16)</strong>
-                <small class="muted">e.g. 720×1280 px</small>
-                <input type="file" id="ss-input-2" accept="image/*" data-ss-index="2" />
-                <button type="button" class="link-btn hidden" id="ss-clear-2" data-ss-clear="2">Remove</button>
-              </div>
+            <div class="screenshots-upload-grid-5" id="ss-slots-wrap">
+              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-0"><span>#1 *</span></div><div class="ss-meta"><input type="file" id="ss-input-0" accept="image/png,image/jpeg" data-ss-index="0" /><button type="button" class="link-btn hidden" id="ss-clear-0" data-ss-clear="0">Remove</button></div></div>
+              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-1"><span>#2 *</span></div><div class="ss-meta"><input type="file" id="ss-input-1" accept="image/png,image/jpeg" data-ss-index="1" /><button type="button" class="link-btn hidden" id="ss-clear-1" data-ss-clear="1">Remove</button></div></div>
+              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-2"><span>#3 *</span></div><div class="ss-meta"><input type="file" id="ss-input-2" accept="image/png,image/jpeg" data-ss-index="2" /><button type="button" class="link-btn hidden" id="ss-clear-2" data-ss-clear="2">Remove</button></div></div>
+              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-3"><span>#4</span></div><div class="ss-meta"><input type="file" id="ss-input-3" accept="image/png,image/jpeg" data-ss-index="3" /><button type="button" class="link-btn hidden" id="ss-clear-3" data-ss-clear="3">Remove</button></div></div>
+              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-4"><span>#5</span></div><div class="ss-meta"><input type="file" id="ss-input-4" accept="image/png,image/jpeg" data-ss-index="4" /><button type="button" class="link-btn hidden" id="ss-clear-4" data-ss-clear="4">Remove</button></div></div>
             </div>
           </div>
-        </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="game-video-input">Video Trailer URL (optional)</label>
+              <input type="url" id="game-video-input" placeholder="https://youtube.com/watch?v=..." />
+            </div>
+            <div class="form-group">
+              <label for="game-release-notes-input">Release Notes (optional)</label>
+              <input type="text" id="game-release-notes-input" placeholder="v1.0 — Initial launch" maxlength="200" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>AI-Generated Content Disclosure (optional)</label>
+            <div class="toggle-grid">
+              <label class="toggle-item"><input type="checkbox" id="ai-graphics" /><span>Graphics</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ai-code" /><span>Code</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ai-sounds" /><span>Sounds</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ai-text" /><span>Text &amp; Dialog</span></label>
+            </div>
+            <input type="text" id="ai-note-input" style="margin-top:8px" placeholder="Optional disclosure note..." maxlength="200" />
+          </div>
+        </section>
+
+        <!-- STEP 4: SUBMIT & MANAGE -->
+        <section class="wiz-panel hidden" data-wiz-panel="4">
+          <div class="checklist-card">
+            <h3>Pre-Submit Validation Checklist</h3>
+            <ul id="wiz-checklist" class="wiz-checklist"></ul>
+          </div>
+
+          <div class="form-group" style="margin-top:16px">
+            <label>Visibility / Status</label>
+            <div class="radio-chips">
+              <label class="radio-chip"><input type="radio" name="game-visibility" value="Draft" /><span>Draft</span></label>
+              <label class="radio-chip"><input type="radio" name="game-visibility" value="Unlisted" /><span>Unlisted</span></label>
+              <label class="radio-chip"><input type="radio" name="game-visibility" value="Pending Review" checked /><span>Pending Review</span></label>
+              <label class="radio-chip"><input type="radio" name="game-visibility" value="Published" /><span>Public</span></label>
+            </div>
+          </div>
+        </section>
 
         <p id="upload-error" class="form-error hidden"></p>
 
-        <div class="upload-footer">
-          <button type="button" class="btn btn-ghost" id="upload-cancel-btn">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-lg" id="upload-submit-btn">Publish Game</button>
+        <div class="wizard-footer">
+          <button type="button" class="btn btn-ghost" id="wiz-prev-btn">← Back</button>
+          <div class="wizard-footer-right">
+            <button type="button" class="btn btn-secondary" id="wiz-save-draft-btn">Save Draft</button>
+            <button type="button" class="btn btn-primary" id="wiz-next-btn">Next →</button>
+            <button type="submit" class="btn btn-primary hidden" id="upload-submit-btn">Submit for Review</button>
+          </div>
         </div>
       </form>
     </div>
@@ -753,9 +940,11 @@
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="games-data.js"></script>
+  <script src="submission-wizard.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

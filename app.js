@@ -261,7 +261,19 @@ function mapSupabaseGame(row) {
     gameUrl: row.game_url || "",
     gameStoragePath: row.game_storage_path || "",
     thumbnailDataUrl: row.thumbnail_url || "",
-    screenshots: Array.isArray(row.screenshots) ? row.screenshots : ["", "", ""],
+    iconUrl: row.icon_url || "",
+    portraitCoverUrl: row.portrait_cover_url || "",
+    screenshots: Array.isArray(row.screenshots) ? row.screenshots : [],
+    engine: row.engine || "HTML5",
+    slug: row.game_id_slug || "",
+    shortDescription: row.short_description || "",
+    orientation: row.orientation || "Landscape",
+    viewportW: row.viewport_w || 1280,
+    viewportH: row.viewport_h || 720,
+    videoUrl: row.video_url || "",
+    releaseNotes: row.release_notes || "",
+    status: row.status || "Published",
+    buildSize: row.build_size || 0,
     gradient: CATEGORY_GRADIENTS[row.category] || CATEGORY_GRADIENTS.Other,
     emoji: CATEGORY_EMOJIS[row.category] || "🎮",
     uploaderId: row.uploader_id,
@@ -904,6 +916,14 @@ function renderDeveloperPortal() {
   renderDeveloperAnalytics(myGames);
 }
 
+function getStatusBadgeClass(status) {
+  const s = String(status || "Published").toLowerCase();
+  if (s === "draft") return "draft";
+  if (s === "unlisted") return "unlisted";
+  if (s.includes("pending")) return "pending";
+  return "published";
+}
+
 function renderDeveloperAnalytics(myGames) {
   const chart = $("dev-reach-chart");
   const tbody = $("dev-analytics-tbody");
@@ -946,11 +966,13 @@ function renderDeveloperAnalytics(myGames) {
       const likes = getLikesArray(g.id).length;
       const cmts = state.comments[g.id]?.length || 0;
       const eng = plays > 0 ? Math.round(((likes + cmts) / plays) * 100) : 0;
+      const status = g.status || "Published";
+      const badgeCls = getStatusBadgeClass(status);
       return `
         <tr>
           <td>
             <div class="dev-table-game">
-              <strong>${escapeHtml(g.title)}</strong>
+              <strong>${escapeHtml(g.title)} <span class="status-badge ${badgeCls}" style="margin-left:4px">${escapeHtml(status)}</span></strong>
               <small>${escapeHtml(g.category)} • ${formatDate(g.createdAt)}</small>
             </div>
           </td>
@@ -960,7 +982,7 @@ function renderDeveloperAnalytics(myGames) {
           <td>${eng}%</td>
           <td>
             <div class="dev-table-actions">
-              <button type="button" class="link-btn" data-play="${escapeHtml(g.id)}">Play</button>
+              <button type="button" class="link-btn" data-play="${escapeHtml(g.id)}">Preview</button>
               <button type="button" class="link-btn" data-edit="${escapeHtml(g.id)}">Edit</button>
               <button type="button" class="link-btn" style="color:#ff8ea1" data-delete="${escapeHtml(g.id)}">Delete</button>
             </div>
@@ -1720,59 +1742,14 @@ function openUploadModal(editGameId = null) {
     showToast("Create your Developer Account first to upload and publish games.", "info");
     return;
   }
-  $("upload-form").reset();
-  $("upload-error").classList.add("hidden");
-  state.selectedHtmlContent = null;
-  state.selectedFileName = "";
-  state.selectedThumbDataUrl = null;
-  state.selectedThumbFile = null;
-  state.selectedScreenshots = ["", "", ""];
-  state.selectedScreenshotFiles = [null, null, null];
-  $("game-file-label").textContent = "Click or drag & drop your .html game file";
-  updateThumbPreview(null);
-  [0, 1, 2].forEach((i) => updateScreenshotPreview(i, ""));
-
-  if (editGameId) {
-    const game = state.customGames.find((g) => g.id === editGameId);
-    if (!game) return;
-    $("edit-game-id").value = game.id;
-    $("upload-modal-title").textContent = "Edit Game";
-    $("upload-submit-btn").textContent = "Save Changes";
-    $("game-title-input").value = game.title;
-    $("game-category-input").value = game.category;
-    $("game-desc-input").value = game.description;
-    $("game-controls-input").value = game.controls || "";
-    $("game-tags-input").value = (game.tags || []).join(", ");
-    setUploadSource(game.sourceType === "url" ? "url" : "file");
-    if (game.sourceType === "url") {
-      $("game-url-input").value = game.gameUrl || "";
-    } else {
-      $("game-file-label").textContent = "Current game file kept (upload a new .html to replace)";
-    }
-    if (game.thumbnailDataUrl) {
-      state.selectedThumbDataUrl = game.thumbnailDataUrl;
-      updateThumbPreview(game.thumbnailDataUrl);
-    }
-    const existingShots = Array.isArray(game.screenshots) ? game.screenshots : [];
-    [0, 1, 2].forEach((i) => {
-      if (existingShots[i]) {
-        state.selectedScreenshots[i] = existingShots[i];
-        updateScreenshotPreview(i, existingShots[i]);
-      }
-    });
-  } else {
-    $("edit-game-id").value = "";
-    $("upload-modal-title").textContent = "Upload a Game";
-    $("upload-submit-btn").textContent = "Publish Game";
-    setUploadSource("file");
-  }
-
-  updateWordCounter();
+  const game = editGameId ? state.customGames.find((g) => g.id === editGameId) || null : null;
+  if (window.ZorqadeWizard) window.ZorqadeWizard.reset(game);
   $("upload-modal").classList.remove("hidden");
   document.body.style.overflow = "hidden";
 }
 
 function closeUploadModal() {
+  if (window.ZorqadeWizard) window.ZorqadeWizard.revokeQaBlobs();
   $("upload-modal").classList.add("hidden");
   document.body.style.overflow = "";
 }
@@ -1840,199 +1817,190 @@ async function uploadGameHtmlToSupabase(htmlContent) {
   return path;
 }
 
-async function handleUploadSubmit(e) {
-  e.preventDefault();
+async function uploadBuildFolderToSupabase(buildFiles, slug) {
+  const folderPrefix = `builds/${state.user.id}/${slug}_${Date.now()}`;
+  let indexPath = "";
+  for (const f of buildFiles) {
+    const cleanPath = String(f.path || "").replace(/^\/+/, "");
+    const storagePath = `${folderPrefix}/${cleanPath}`;
+    const { error } = await sb.storage.from(SB_BUCKET).upload(storagePath, f.blob, {
+      contentType: f.type || "application/octet-stream",
+      upsert: true,
+    });
+    if (error) throw error;
+    if (cleanPath.toLowerCase() === "index.html") {
+      indexPath = storagePath;
+    }
+  }
+  return indexPath;
+}
+
+async function saveWizardGame(forceDraft = false) {
   if (!isDeveloper()) {
     setActiveView("developers");
     showToast("Create your Developer Account first to publish games.", "info");
     return;
   }
+  if (!window.ZorqadeWizard) return;
+
+  const p = window.ZorqadeWizard.collectPayload();
   const editId = $("edit-game-id").value;
-  const title = $("game-title-input").value.trim();
-  const category = $("game-category-input").value;
-  const description = $("game-desc-input").value.trim();
-  const controls = $("game-controls-input").value.trim();
-  const tags = $("game-tags-input")
-    .value.split(",")
-    .map((t) => t.trim().toLowerCase())
-    .filter(Boolean)
-    .slice(0, 8);
-  const gameUrl = $("game-url-input").value.trim();
+  const finalStatus = forceDraft ? "Draft" : p.status;
 
-  if (!title) {
-    showAuthError("upload-error", "Please enter a game title.");
-    return;
-  }
-  if (!description) {
-    showAuthError("upload-error", "Please write a short description for your game.");
-    return;
-  }
-  if (countWords(description) > MAX_DESC_WORDS) {
-    showAuthError("upload-error", `Description must be ${MAX_DESC_WORDS} words or fewer.`);
+  if (!p.title) {
+    window.ZorqadeWizard.showError("Game Name is required.");
+    window.ZorqadeWizard.goToStep(1);
     return;
   }
 
-  if (state.uploadSource === "url") {
-    if (!/^https?:\/\/.+/i.test(gameUrl)) {
-      showAuthError("upload-error", "Please enter a valid http:// or https:// game URL.");
+  if (!forceDraft) {
+    const failed = window.ZorqadeWizard.renderChecklist().filter((item) => !item.pass);
+    if (failed.length) {
+      window.ZorqadeWizard.showError(`Please complete required items: ${failed.map((f) => f.label).join(" • ")}`);
+      window.ZorqadeWizard.goToStep(4);
       return;
     }
-  } else if (!editId && !state.selectedHtmlContent) {
-    showAuthError("upload-error", "Please upload a .html game file or switch to External Game URL.");
-    return;
   }
 
-  // Cover image is compulsory
-  if (!state.selectedThumbDataUrl) {
-    showAuthError("upload-error", "Please upload a Cover Image before submitting.");
-    return;
-  }
+  const submitBtn = $("upload-submit-btn");
+  const draftBtn = $("wiz-save-draft-btn");
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Saving..."; }
+  if (draftBtn) draftBtn.disabled = true;
 
-  // All 3 screenshots (16:9, 1:1, 9:16) are compulsory
-  const missingShots = [0, 1, 2]
-    .filter((i) => !state.selectedScreenshots[i])
-    .map((i) => SS_NAMES[i]);
-  if (missingShots.length > 0) {
-    showAuthError(
-      "upload-error",
-      `Please upload all 3 required screenshots. Missing: ${missingShots.join(", ")}.`
-    );
-    return;
-  }
+  try {
+    const existing = editId ? state.customGames.find((g) => g.id === editId) : null;
+    let gameStoragePath = existing?.gameStoragePath || "";
+    let gameUrl = p.sourceType === "url" ? p.gameUrl : "";
+    let thumbnailUrl = p.assets.thumb.dataUrl || "";
+    let iconUrl = p.assets.icon.dataUrl || "";
+    let portraitCoverUrl = p.assets.portrait.dataUrl || "";
+    const finalScreenshots = [];
 
-  if (USE_SUPABASE) {
-    try {
-      const submitBtn = $("upload-submit-btn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = editId ? "Saving..." : "Publishing...";
+    if (USE_SUPABASE) {
+      if (p.assets.thumb.file) thumbnailUrl = await uploadImageToSupabase(p.assets.thumb.file, "thumbnails");
+      if (p.assets.icon.file) iconUrl = await uploadImageToSupabase(p.assets.icon.file, "icons");
+      if (p.assets.portrait.file) portraitCoverUrl = await uploadImageToSupabase(p.assets.portrait.file, "portraits");
 
-      const existing = editId ? state.customGames.find((g) => g.id === editId) : null;
-      let gameStoragePath = existing?.gameStoragePath || "";
-      let thumbnailUrl = state.selectedThumbDataUrl || "";
-
-      if (state.selectedThumbFile) {
-        thumbnailUrl = await uploadThumbToSupabase(state.selectedThumbFile);
-      } else if (!thumbnailUrl) {
-        thumbnailUrl = "";
+      for (let i = 0; i < 5; i++) {
+        const s = p.assets.screenshots[i];
+        if (s?.file) finalScreenshots.push(await uploadImageToSupabase(s.file, "screenshots"));
+        else if (s?.dataUrl) finalScreenshots.push(s.dataUrl);
       }
 
-      if (state.uploadSource === "file" && state.selectedHtmlContent) {
-        gameStoragePath = await uploadGameHtmlToSupabase(state.selectedHtmlContent);
-      }
-
-      const finalScreenshots = ["", "", ""];
-      for (let i = 0; i < 3; i++) {
-        if (state.selectedScreenshotFiles[i]) {
-          finalScreenshots[i] = await uploadImageToSupabase(state.selectedScreenshotFiles[i], "screenshots");
+      if (p.sourceType === "file" && p.buildFiles.length > 0) {
+        if (p.buildFiles.length === 1 && p.indexHtmlText) {
+          gameStoragePath = await uploadGameHtmlToSupabase(p.indexHtmlText);
         } else {
-          finalScreenshots[i] = state.selectedScreenshots[i] || "";
+          gameStoragePath = await uploadBuildFolderToSupabase(p.buildFiles, p.slug);
+          const { data: pub } = sb.storage.from(SB_BUCKET).getPublicUrl(gameStoragePath);
+          if (pub?.publicUrl) gameUrl = pub.publicUrl;
         }
       }
 
-      const payload = {
-        title,
-        category,
-        description,
-        controls: controls || "Use keyboard or mouse inside the game window.",
-        tags,
-        source_type: state.uploadSource,
-        game_url: state.uploadSource === "url" ? gameUrl : null,
-        game_storage_path: state.uploadSource === "file" ? gameStoragePath : null,
+      const basePayload = {
+        title: p.title,
+        category: p.category,
+        description: p.description || p.shortDescription || "Draft game submission.",
+        controls: p.controls || "Use keyboard or mouse inside the game window.",
+        tags: p.tags,
+        source_type: p.sourceType === "url" || (p.buildFiles.length > 1 && gameUrl) ? "url" : "file",
+        game_url: gameUrl || null,
+        game_storage_path: gameStoragePath || null,
         thumbnail_url: thumbnailUrl || null,
         screenshots: finalScreenshots,
         uploader_id: state.user.id,
         uploader_name: state.user.studioName || state.user.username,
       };
 
-      let dbRes = editId
-        ? await sb.from("games").update(payload).eq("id", editId)
-        : await sb.from("games").insert(payload);
+      const extendedPayload = {
+        ...basePayload,
+        game_id_slug: p.slug,
+        engine: p.engine,
+        short_description: p.shortDescription || null,
+        orientation: p.orientation,
+        viewport_w: p.viewportW,
+        viewport_h: p.viewportH,
+        progress_save: p.progressSave,
+        icon_url: iconUrl || null,
+        portrait_cover_url: portraitCoverUrl || null,
+        video_url: p.videoUrl || null,
+        release_notes: p.releaseNotes || null,
+        status: finalStatus,
+        build_size: p.buildSize || 0,
+      };
 
-      // Graceful fallback if the `screenshots` column hasn't been added in SQL yet
-      if (dbRes.error && /screenshots/i.test(dbRes.error.message || "")) {
-        const fallbackPayload = { ...payload };
-        delete fallbackPayload.screenshots;
+      let dbRes = editId
+        ? await sb.from("games").update(extendedPayload).eq("id", editId)
+        : await sb.from("games").insert(extendedPayload);
+
+      // Graceful fallback if optional v2 columns haven't been added yet
+      if (dbRes.error && /column .* does not exist/i.test(dbRes.error.message || "")) {
         dbRes = editId
-          ? await sb.from("games").update(fallbackPayload).eq("id", editId)
-          : await sb.from("games").insert(fallbackPayload);
-        if (!dbRes.error) {
-          showToast("Saved! Run the SQL snippet to add the screenshots column in Supabase.", "info");
-        }
+          ? await sb.from("games").update(basePayload).eq("id", editId)
+          : await sb.from("games").insert(basePayload);
       }
       if (dbRes.error) throw dbRes.error;
-
       await syncFromSupabase();
-      closeUploadModal();
-      render();
-      showToast(editId ? `"${title}" updated!` : `"${title}" published live!`, "success");
-    } catch (err) {
-      showAuthError("upload-error", err.message || "Could not publish game to cloud storage.");
-    } finally {
-      const submitBtn = $("upload-submit-btn");
-      submitBtn.disabled = false;
-      submitBtn.textContent = editId ? "Save Changes" : "Publish Game";
+    } else {
+      for (let i = 0; i < 5; i++) {
+        if (p.assets.screenshots[i]?.dataUrl) finalScreenshots.push(p.assets.screenshots[i].dataUrl);
+      }
+      const newId = editId || uid("game");
+      if (p.sourceType === "file" && p.indexHtmlText) {
+        await saveGameFile(newId, p.indexHtmlText);
+      }
+      const gameObj = {
+        id: newId,
+        title: p.title,
+        category: p.category,
+        description: p.description || p.shortDescription || "Draft game submission.",
+        shortDescription: p.shortDescription,
+        controls: p.controls || "Use keyboard or mouse inside the game window.",
+        tags: p.tags,
+        engine: p.engine,
+        slug: p.slug,
+        orientation: p.orientation,
+        viewportW: p.viewportW,
+        viewportH: p.viewportH,
+        sourceType: p.sourceType,
+        gameUrl: p.sourceType === "url" ? p.gameUrl : "",
+        thumbnailDataUrl: thumbnailUrl,
+        iconUrl,
+        portraitCoverUrl,
+        screenshots: finalScreenshots,
+        status: finalStatus,
+        buildSize: p.buildSize,
+        gradient: CATEGORY_GRADIENTS[p.category] || CATEGORY_GRADIENTS.Other,
+        emoji: CATEGORY_EMOJIS[p.category] || "🎮",
+        uploaderId: state.user.id,
+        uploaderName: state.user.studioName || state.user.username,
+        plays: editId ? (state.customGames.find((g) => g.id === editId)?.plays || 0) : 0,
+        createdAt: editId ? (state.customGames.find((g) => g.id === editId)?.createdAt || Date.now()) : Date.now(),
+      };
+      if (editId) {
+        const idx = state.customGames.findIndex((g) => g.id === editId);
+        if (idx >= 0) state.customGames[idx] = gameObj;
+      } else {
+        state.customGames.unshift(gameObj);
+      }
+      writeJson(KEYS.GAMES_META, state.customGames);
     }
-    return;
-  }
 
-  if (editId) {
-    const idx = state.customGames.findIndex((g) => g.id === editId);
-    if (idx < 0) return;
-    const existing = state.customGames[idx];
-    const updated = {
-      ...existing,
-      title,
-      category,
-      description,
-      controls: controls || "Use keyboard or mouse inside the game window.",
-      tags,
-      sourceType: state.uploadSource,
-      gameUrl: state.uploadSource === "url" ? gameUrl : "",
-      thumbnailDataUrl: state.selectedThumbDataUrl || "",
-      screenshots: [...state.selectedScreenshots],
-      gradient: CATEGORY_GRADIENTS[category] || CATEGORY_GRADIENTS.Other,
-      emoji: CATEGORY_EMOJIS[category] || "🎮",
-    };
-    if (state.uploadSource === "file" && state.selectedHtmlContent) {
-      await saveGameFile(editId, state.selectedHtmlContent);
-    }
-    state.customGames[idx] = updated;
-    writeJson(KEYS.GAMES_META, state.customGames);
+    if (!editId) window.ZorqadeWizard.clearSavedDraft();
     closeUploadModal();
     render();
-    showToast(`"${title}" updated!`, "success");
-    return;
+    showToast(forceDraft ? `"${p.title}" saved as Draft.` : `"${p.title}" submitted (${finalStatus})!`, "success");
+  } catch (err) {
+    window.ZorqadeWizard.showError(err.message || "Could not save game submission.");
+  } finally {
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Submit for Review"; }
+    if (draftBtn) draftBtn.disabled = false;
   }
+}
 
-  const newId = uid("game");
-  if (state.uploadSource === "file") {
-    await saveGameFile(newId, state.selectedHtmlContent);
-  }
-
-  const newGame = {
-    id: newId,
-    title,
-    category,
-    description,
-    controls: controls || "Use keyboard or mouse inside the game window.",
-    tags,
-    sourceType: state.uploadSource,
-    gameUrl: state.uploadSource === "url" ? gameUrl : "",
-    thumbnailDataUrl: state.selectedThumbDataUrl || "",
-    screenshots: [...state.selectedScreenshots],
-    gradient: CATEGORY_GRADIENTS[category] || CATEGORY_GRADIENTS.Other,
-    emoji: CATEGORY_EMOJIS[category] || "🎮",
-    uploaderId: state.user.id,
-    uploaderName: state.user.studioName || state.user.username,
-    plays: 0,
-    createdAt: Date.now(),
-  };
-
-  state.customGames.unshift(newGame);
-  writeJson(KEYS.GAMES_META, state.customGames);
-  closeUploadModal();
-  render();
-  showToast(`"${title}" published! Ready to play.`, "success");
+async function handleUploadSubmit(e) {
+  e.preventDefault();
+  await saveWizardGame(false);
 }
 
 async function deleteGame(gameId) {
@@ -2148,53 +2116,10 @@ function bindEvents() {
   $("dev-onboard-template-btn").addEventListener("click", downloadStarterTemplate);
   $("dev-register-form").addEventListener("submit", handleDeveloperRegister);
   $("upload-close-btn").addEventListener("click", closeUploadModal);
-  $("upload-cancel-btn").addEventListener("click", closeUploadModal);
+  const draftSaveBtn = $("wiz-save-draft-btn");
+  if (draftSaveBtn) draftSaveBtn.addEventListener("click", () => saveWizardGame(true));
   $("upload-form").addEventListener("submit", handleUploadSubmit);
-
-  document.querySelectorAll(".source-tab").forEach((btn) =>
-    btn.addEventListener("click", () => setUploadSource(btn.dataset.source))
-  );
-
-  $("game-file-input").addEventListener("change", (e) => readGameHtmlFile(e.target.files[0]));
-  const dropzone = $("game-dropzone");
-  dropzone.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    dropzone.classList.add("dragover");
-  });
-  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-  dropzone.addEventListener("drop", (e) => {
-    e.preventDefault();
-    dropzone.classList.remove("dragover");
-    if (e.dataTransfer.files.length) readGameHtmlFile(e.dataTransfer.files[0]);
-  });
-
-  $("game-thumb-input").addEventListener("change", (e) => readThumbFile(e.target.files[0]));
-  $("clear-thumb-btn").addEventListener("click", () => {
-    state.selectedThumbDataUrl = null;
-    state.selectedThumbFile = null;
-    $("game-thumb-input").value = "";
-    updateThumbPreview(null);
-  });
-
-  $("game-desc-input").addEventListener("input", updateWordCounter);
-
-  document.querySelectorAll("[data-ss-index]").forEach((input) => {
-    input.addEventListener("change", (e) => {
-      const idx = Number(input.dataset.ssIndex);
-      readScreenshotFile(idx, e.target.files[0]);
-    });
-  });
-
-  document.querySelectorAll("[data-ss-clear]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.ssClear);
-      state.selectedScreenshots[idx] = "";
-      state.selectedScreenshotFiles[idx] = null;
-      const fileInput = $(`ss-input-${idx}`);
-      if (fileInput) fileInput.value = "";
-      updateScreenshotPreview(idx, "");
-    });
-  });
+  if (window.ZorqadeWizard) window.ZorqadeWizard.init();
 
   // Grid delegation
   $("games-grid").addEventListener("click", (e) => {
