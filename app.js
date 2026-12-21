@@ -371,6 +371,112 @@ async function fetchOrCreateSupabaseProfile(authUser, fallbackUsername = "") {
   };
 }
 
+function subscribeRealtimeStats() {
+  if (!USE_SUPABASE || !sb || typeof sb.channel !== "function") return;
+
+  const updateCountsInPlace = () => {
+    // Update game cards
+    document.querySelectorAll(".game-card[data-id]").forEach((card) => {
+      const id = card.dataset.id;
+      const g = getGameById(id);
+      if (!g) return;
+      const plays = getPlayCount(g);
+      const likes = getLikesArray(id).length;
+      const liked = isLikedByMe(id);
+      const likeBtn = card.querySelector("[data-like]");
+      if (likeBtn) {
+        likeBtn.classList.toggle("liked", liked);
+        const spans = likeBtn.querySelectorAll("span");
+        if (spans[0]) spans[0].textContent = liked ? "♥" : "♡";
+        if (spans[1]) spans[1].textContent = likes;
+      }
+      const metaSpan = card.querySelector(".card-footer > span");
+      if (metaSpan) {
+        metaSpan.textContent = `${plays} plays • by ${g.uploaderName || "Creator"}`;
+      }
+    });
+
+    // Update hero slides without resetting scroll position
+    document.querySelectorAll(".hero-slide [data-hero-play]").forEach((btn) => {
+      const id = btn.dataset.heroPlay;
+      const g = getGameById(id);
+      if (!g) return;
+      const slide = btn.closest(".hero-slide");
+      const metaSpans = slide ? slide.querySelectorAll(".hero-meta span") : [];
+      if (metaSpans[0]) metaSpans[0].textContent = `${getPlayCount(g)} plays`;
+      if (metaSpans[2]) metaSpans[2].textContent = `${getLikesArray(id).length} likes`;
+    });
+
+    // Update active player modal if open
+    if (state.activeGameId) {
+      const activeGame = getGameById(state.activeGameId);
+      if (activeGame) {
+        $("player-plays-chip").textContent = `${getPlayCount(activeGame)} plays`;
+        updatePlayerLikeUI(state.activeGameId);
+      }
+    }
+
+    // Update nav counts & developer dashboard if active
+    updateCounts();
+    if (state.activeView === "developers" && isDeveloper()) {
+      renderDeveloperPortal();
+    }
+  };
+
+  try {
+    sb.channel("zorqade-live-stats")
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "games" }, (payload) => {
+        const row = payload.new;
+        if (!row) return;
+        state.plays[row.id] = row.plays || 0;
+        const g = state.customGames.find((x) => x.id === row.id);
+        if (g) g.plays = row.plays || 0;
+        updateCountsInPlace();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "game_likes" }, async () => {
+        const { data } = await sb.from("game_likes").select("game_id, user_id");
+        if (Array.isArray(data)) {
+          const likesMap = {};
+          for (const row of data) {
+            if (!likesMap[row.game_id]) likesMap[row.game_id] = [];
+            likesMap[row.game_id].push(row.user_id);
+          }
+          for (const [k, v] of Object.entries(state.likes)) {
+            if (k.startsWith("builtin-")) likesMap[k] = v;
+          }
+          state.likes = likesMap;
+          updateCountsInPlace();
+        }
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "game_comments" }, (payload) => {
+        const row = payload.new;
+        if (!row) return;
+        if (!state.comments[row.game_id]) state.comments[row.game_id] = [];
+        if (!state.comments[row.game_id].some((c) => c.id === row.id)) {
+          state.comments[row.game_id].push({
+            id: row.id,
+            userId: row.user_id,
+            username: row.username,
+            text: row.text,
+            createdAt: new Date(row.created_at).getTime(),
+          });
+          if (state.activeGameId === row.game_id) renderComments(row.game_id);
+          if (state.activeView === "developers" && isDeveloper()) renderDeveloperPortal();
+        }
+      })
+      .subscribe();
+  } catch (err) {
+    console.warn("Realtime subscription unavailable:", err);
+  }
+
+  // Lightweight polling fallback every 15s when tab is visible
+  setInterval(async () => {
+    if (document.hidden || !state.user) return;
+    await syncFromSupabase();
+    updateCountsInPlace();
+  }, 15000);
+}
+
 // ==================== AUTH ====================
 async function ensureDemoUser() {
   state.users = readJson(KEYS.USERS, []);
@@ -2202,6 +2308,7 @@ async function init() {
     const { data: sessionData, error: sessErr } = await sb.auth.getSession();
     if (sessErr) console.warn("Session error:", sessErr.message);
     await syncFromSupabase();
+    subscribeRealtimeStats();
     $("auth-stat-games").textContent = getAllGames().length;
 
     if (sessionData?.session?.user && !state.user) {
