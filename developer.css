@@ -19,7 +19,7 @@
   --radius: 14px;
   --radius-sm: 9px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Syne", "Space Grotesk", "Inter", sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
