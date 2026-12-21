@@ -94,7 +94,21 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
--- 7. ENABLE ROW LEVEL SECURITY (RLS)
+-- 7. GRANT API ACCESS + ENABLE ROW LEVEL SECURITY (RLS)
+grant usage on schema public to anon, authenticated;
+
+grant select on public.profiles to anon, authenticated;
+grant insert, update on public.profiles to authenticated;
+
+grant select on public.games to anon, authenticated;
+grant insert, update, delete on public.games to authenticated;
+
+grant select on public.game_likes to anon, authenticated;
+grant insert, delete on public.game_likes to authenticated;
+
+grant select on public.game_comments to anon, authenticated;
+grant insert, delete on public.game_comments to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.games enable row level security;
 alter table public.game_likes enable row level security;
