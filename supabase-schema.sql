@@ -128,28 +128,38 @@ alter table public.games enable row level security;
 alter table public.game_likes enable row level security;
 alter table public.game_comments enable row level security;
 
--- Profiles policies
+-- Profiles policies (emails are PRIVATE to the account owner)
 drop policy if exists "Public profiles are readable" on public.profiles;
-create policy "Public profiles are readable"
-  on public.profiles for select using (true);
+drop policy if exists "Users can read own profile" on public.profiles;
+create policy "Users can read own profile"
+  on public.profiles for select using (auth.uid() = id);
 
 drop policy if exists "Users can insert own profile" on public.profiles;
 create policy "Users can insert own profile"
-  on public.profiles for insert with check (auth.uid() = id);
+  on public.profiles for insert with check (auth.uid() = id and is_developer = false);
 
 drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile"
-  on public.profiles for update using (auth.uid() = id);
+  on public.profiles for update using (auth.uid() = id)
+  with check (auth.uid() = id);
 
--- Games policies (ONLY registered Developers can publish/edit/delete!)
+-- Safe public view (no email column exposed)
+create or replace view public.public_profiles as
+  select id, username, is_developer, studio_name, website, bio, developer_since, created_at
+  from public.profiles;
+grant select on public.public_profiles to anon, authenticated;
+
+-- Games policies (ONLY registered Developers can submit Draft / Pending Review; cannot fake plays or self-publish!)
 drop policy if exists "Games are publicly readable" on public.games;
 create policy "Games are publicly readable"
-  on public.games for select using (true);
+  on public.games for select using (status = 'Published' or auth.uid() = uploader_id);
 
 drop policy if exists "Developers can insert games" on public.games;
 create policy "Developers can insert games"
   on public.games for insert with check (
     auth.uid() = uploader_id
+    and plays = 0
+    and status in ('Draft', 'Pending Review')
     and exists (
       select 1 from public.profiles p
       where p.id = auth.uid() and p.is_developer = true
@@ -158,7 +168,32 @@ create policy "Developers can insert games"
 
 drop policy if exists "Developers can update own games" on public.games;
 create policy "Developers can update own games"
-  on public.games for update using (auth.uid() = uploader_id);
+  on public.games for update
+  using (auth.uid() = uploader_id)
+  with check (
+    auth.uid() = uploader_id
+    and status in ('Draft', 'Pending Review', 'Unlisted')
+  );
+
+-- Prevent direct tampering with plays counter via UPDATE
+create or replace function public.protect_game_plays()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if current_user in ('authenticated', 'anon') then
+    new.plays := old.plays;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_protect_game_plays on public.games;
+create trigger trg_protect_game_plays
+  before update on public.games
+  for each row execute procedure public.protect_game_plays();
 
 drop policy if exists "Developers can delete own games" on public.games;
 create policy "Developers can delete own games"
