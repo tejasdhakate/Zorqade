@@ -1,4 +1,4 @@
-﻿/* Zorqade â€” Self-hosted Game Upload & Play Portal
+/* Zorqade — Self-hosted Game Upload & Play Portal
  * Dual-mode backend:
  *  - Local Mode (default): localStorage + IndexedDB (zero setup)
  *  - Live Free Cloud Mode: Supabase (when config.js has SUPABASE_URL + SUPABASE_ANON_KEY)
@@ -45,13 +45,13 @@ const CATEGORY_GRADIENTS = {
 };
 
 const CATEGORY_EMOJIS = {
-  Arcade: "ðŸ•¹ï¸",
-  Action: "âš”ï¸",
-  Puzzle: "ðŸ§©",
-  Racing: "ðŸŽï¸",
-  Strategy: "â™Ÿï¸",
-  Sports: "âš½",
-  Other: "ðŸŽ®",
+  Arcade: "🕹️",
+  Action: "⚔️",
+  Puzzle: "🧩",
+  Racing: "🏎️",
+  Strategy: "♟️",
+  Sports: "⚽",
+  Other: "🎮",
 };
 
 // ==================== STATE ====================
@@ -276,7 +276,7 @@ function mapSupabaseGame(row) {
     status: row.status || "Published",
     buildSize: row.build_size || 0,
     gradient: CATEGORY_GRADIENTS[row.category] || CATEGORY_GRADIENTS.Other,
-    emoji: CATEGORY_EMOJIS[row.category] || "ðŸŽ®",
+    emoji: CATEGORY_EMOJIS[row.category] || "🎮",
     uploaderId: row.uploader_id,
     uploaderName: row.uploader_name || "Creator",
     plays: row.plays || 0,
@@ -400,12 +400,12 @@ function subscribeRealtimeStats() {
       if (likeBtn) {
         likeBtn.classList.toggle("liked", liked);
         const spans = likeBtn.querySelectorAll("span");
-        if (spans[0]) spans[0].textContent = liked ? "â™¥" : "â™¡";
+        if (spans[0]) spans[0].textContent = liked ? "♥" : "♡";
         if (spans[1]) spans[1].textContent = likes;
       }
       const metaSpan = card.querySelector(".card-footer > span");
       if (metaSpan) {
-        metaSpan.textContent = `${plays} plays â€¢ by ${g.uploaderName || "Creator"}`;
+        metaSpan.textContent = `${plays} plays • by ${g.uploaderName || "Creator"}`;
       }
     });
 
@@ -677,7 +677,7 @@ async function handleGoogleLogin() {
     return;
   }
   if (window.location.protocol === "file:") {
-    showToast("Google sign-in does not work on file:// â€” please open your live Vercel URL.", "error");
+    showToast("Google sign-in does not work on file:// — please open your live Vercel URL.", "error");
     return;
   }
   const redirectTo = window.location.origin + window.location.pathname;
@@ -692,7 +692,7 @@ async function handleGoogleLogin() {
 
 function handleDemoLogin() {
   if (USE_SUPABASE) {
-    showToast("Live cloud mode is active â€” please sign in or create a free account!", "info");
+    showToast("Live cloud mode is active — please sign in or create a free account!", "info");
     switchAuthTab("register");
     return;
   }
@@ -831,7 +831,7 @@ function renderHero() {
             <h1>${escapeHtml(game.title)}</h1>
             <div class="hero-meta">
               <span>${getPlayCount(game)} plays</span>
-              <span>â€¢</span>
+              <span>•</span>
               <span>${getLikesArray(game.id).length} likes</span>
             </div>
             <div class="hero-actions">
@@ -911,7 +911,7 @@ function renderDeveloperPortal() {
   }
 
   const devDisplayName = state.user.studioName || state.user.username;
-  $("dev-studio-badge").textContent = `${devDisplayName} â€¢ Developer`;
+  $("dev-studio-badge").textContent = `${devDisplayName} • Developer`;
   $("dev-dashboard-title").textContent = devDisplayName;
   $("dev-dashboard-bio").textContent =
     state.user.bio ||
@@ -990,7 +990,7 @@ function renderDeveloperAnalytics(myGames) {
           <td>
             <div class="dev-table-game">
               <strong>${escapeHtml(g.title)} <span class="status-badge ${badgeCls}" style="margin-left:4px">${escapeHtml(status)}</span></strong>
-              <small>${escapeHtml(g.category)} â€¢ ${formatDate(g.createdAt)}</small>
+              <small>${escapeHtml(g.category)} • ${formatDate(g.createdAt)}</small>
             </div>
           </td>
           <td>${plays}</td>
@@ -1293,7 +1293,7 @@ function render() {
       const playsCount = getPlayCount(game);
       const isOwner = !game.isBuiltin && game.uploaderId === state.user?.id;
       const gradient = game.gradient || CATEGORY_GRADIENTS[game.category] || CATEGORY_GRADIENTS.Other;
-      const emoji = game.emoji || CATEGORY_EMOJIS[game.category] || "ðŸŽ®";
+      const emoji = game.emoji || CATEGORY_EMOJIS[game.category] || "🎮";
 
       const thumbHtml = game.thumbnailDataUrl
         ? `<img src="${escapeHtml(game.thumbnailDataUrl)}" alt="${escapeHtml(game.title)}" loading="lazy" />`
@@ -1308,26 +1308,26 @@ function render() {
             ${thumbHtml}
             <span class="card-cat">${escapeHtml(game.category)}</span>
             ${isOwner ? `<span class="card-badge-own">Uploaded</span>` : ""}
-            <div class="card-play-overlay"><span class="play-circle">â–¶</span></div>
+            <div class="card-play-overlay"><span class="play-circle">▶</span></div>
           </div>
           <div class="card-body">
             <div class="card-title-row">
               <h3 class="card-title" data-play="${escapeHtml(game.id)}">${escapeHtml(game.title)}</h3>
               <button type="button" class="card-like-btn ${liked ? "liked" : ""}" data-like="${escapeHtml(game.id)}" aria-label="Like ${escapeHtml(game.title)}">
-                <span>${liked ? "â™¥" : "â™¡"}</span>
+                <span>${liked ? "♥" : "♡"}</span>
                 <span>${likesCount}</span>
               </button>
             </div>
             <p class="card-desc">${escapeHtml(game.description)}</p>
             <div class="card-footer">
-              <span>${playsCount} plays â€¢ by ${escapeHtml(game.uploaderName || "Creator")}</span>
+              <span>${playsCount} plays • by ${escapeHtml(game.uploaderName || "Creator")}</span>
               ${
                 isOwner
                   ? `<div class="card-actions-inline">
                        <button type="button" class="link-btn" data-edit="${escapeHtml(game.id)}">Edit</button>
                        <button type="button" class="link-btn" style="color:#ff8ea1" data-delete="${escapeHtml(game.id)}">Delete</button>
                      </div>`
-                  : `<button type="button" class="link-btn" data-play="${escapeHtml(game.id)}">Play â†’</button>`
+                  : `<button type="button" class="link-btn" data-play="${escapeHtml(game.id)}">Play →</button>`
               }
             </div>
           </div>
@@ -1371,7 +1371,7 @@ async function toggleLike(gameId) {
 
 function updatePlayerLikeUI(gameId) {
   const liked = isLikedByMe(gameId);
-  $("player-like-icon").textContent = liked ? "â™¥" : "â™¡";
+  $("player-like-icon").textContent = liked ? "♥" : "♡";
   $("player-like-label").textContent = liked ? "Liked" : "Like";
   $("player-like-count").textContent = getLikesArray(gameId).length;
   $("player-like-btn").classList.toggle("liked", liked);
@@ -1675,7 +1675,7 @@ function bindAdBridgeEvents() {
         await navigator.clipboard.writeText(text);
         showToast("Ads SDK code snippet copied!", "success");
       } catch {
-        showToast("Could not copy automatically â€” please select and copy the snippet.", "info");
+        showToast("Could not copy automatically — please select and copy the snippet.", "info");
       }
     });
   }
@@ -1892,7 +1892,7 @@ async function saveWizardGame(forceDraft = false) {
   if (!forceDraft) {
     const failed = window.ZorqadeWizard.renderChecklist().filter((item) => !item.pass);
     if (failed.length) {
-      window.ZorqadeWizard.showError(`Please complete required items: ${failed.map((f) => f.label).join(" â€¢ ")}`);
+      window.ZorqadeWizard.showError(`Please complete required items: ${failed.map((f) => f.label).join(" • ")}`);
       window.ZorqadeWizard.goToStep(4);
       return;
     }
@@ -2007,7 +2007,7 @@ async function saveWizardGame(forceDraft = false) {
         status: finalStatus,
         buildSize: p.buildSize,
         gradient: CATEGORY_GRADIENTS[p.category] || CATEGORY_GRADIENTS.Other,
-        emoji: CATEGORY_EMOJIS[p.category] || "ðŸŽ®",
+        emoji: CATEGORY_EMOJIS[p.category] || "🎮",
         uploaderId: state.user.id,
         uploaderName: state.user.studioName || state.user.username,
         plays: editId ? (state.customGames.find((g) => g.id === editId)?.plays || 0) : 0,
@@ -2340,17 +2340,17 @@ function openPassportModal() {
 
   const hour = new Date().getHours();
   const badges = [
-    { icon: "ðŸ•¹ï¸", name: "First Play", desc: "Played your first game", earned: (p.recent || []).length >= 1 },
-    { icon: "ðŸ§­", name: "3-Game Explorer", desc: "Tried 3 different games", earned: (p.recent || []).length >= 3 },
-    { icon: "ðŸŒ™", name: "Night Owl", desc: "Played late night", earned: (p.recent || []).length >= 1 && (hour >= 21 || hour <= 5) },
-    { icon: "â­", name: "Supporter", desc: "Liked at least 1 game", earned: getAllGames().some((g) => isLikedByMe(g.id)) },
+    { icon: "🕹️", name: "First Play", desc: "Played your first game", earned: (p.recent || []).length >= 1 },
+    { icon: "🧭", name: "3-Game Explorer", desc: "Tried 3 different games", earned: (p.recent || []).length >= 3 },
+    { icon: "🌙", name: "Night Owl", desc: "Played late night", earned: (p.recent || []).length >= 1 && (hour >= 21 || hour <= 5) },
+    { icon: "⭐", name: "Supporter", desc: "Liked at least 1 game", earned: getAllGames().some((g) => isLikedByMe(g.id)) },
   ];
   $("passport-badges").innerHTML = badges
     .map((b) => `<div class="passport-badge ${b.earned ? "earned" : ""}"><strong>${b.icon} ${b.name}</strong><div class="muted" style="font-size:0.74rem">${b.desc}</div></div>`)
     .join("");
 
   $("passport-recent").innerHTML = (p.recent || []).length
-    ? p.recent.map((r) => `<button type="button" class="cmdk-item" data-passport-play="${escapeHtml(r.id)}"><span>ðŸŽ® ${escapeHtml(r.title)}</span><small>${escapeHtml(r.category)}</small></button>`).join("")
+    ? p.recent.map((r) => `<button type="button" class="cmdk-item" data-passport-play="${escapeHtml(r.id)}"><span>🎮 ${escapeHtml(r.title)}</span><small>${escapeHtml(r.category)}</small></button>`).join("")
     : `<p class="muted" style="font-size:0.84rem;margin:0">No games played yet.</p>`;
 
   $("passport-modal").classList.remove("hidden");
@@ -2367,7 +2367,7 @@ function launchSurpriseGame() {
   if (!all.length) return showToast("No games available yet.", "info");
   const pick = all[Math.floor(Math.random() * all.length)];
   openPlayer(pick.id);
-  showToast(`âœ¦ Launching ${pick.title}!`, "success");
+  showToast(`✦ Launching ${pick.title}!`, "success");
 }
 
 function renderReactions(gameId) {
@@ -2391,7 +2391,7 @@ function renderUpNextQueue(currentId) {
     .map((g) => {
       const thumb = g.thumbnailDataUrl
         ? `<img src="${escapeHtml(g.thumbnailDataUrl)}" alt="${escapeHtml(g.title)}" />`
-        : `<div style="width:100%;height:100%;background:${escapeHtml(g.gradient || CATEGORY_GRADIENTS.Other)};display:flex;align-items:center;justify-content:center;font-size:1.5rem">${g.emoji || "ðŸŽ®"}</div>`;
+        : `<div style="width:100%;height:100%;background:${escapeHtml(g.gradient || CATEGORY_GRADIENTS.Other)};display:flex;align-items:center;justify-content:center;font-size:1.5rem">${g.emoji || "🎮"}</div>`;
       return `<div class="upnext-card" data-upnext-play="${escapeHtml(g.id)}"><div class="upnext-thumb">${thumb}</div><div class="upnext-meta"><strong>${escapeHtml(g.title)}</strong><span class="muted">${escapeHtml(g.category)}</span></div></div>`;
     })
     .join("");
@@ -2405,11 +2405,11 @@ function renderCmdkList(query = "") {
   const gameHits = getAllGames()
     .filter((g) => !q || `${g.title} ${g.category} ${(g.tags || []).join(" ")}`.toLowerCase().includes(q))
     .slice(0, 7)
-    .map((g) => ({ label: `ðŸŽ® ${g.title}`, sub: g.category, action: () => openPlayer(g.id) }));
+    .map((g) => ({ label: `🎮 ${g.title}`, sub: g.category, action: () => openPlayer(g.id) }));
   const shortcuts = [
-    { label: "âœ¦ Surprise Me (Random Game)", sub: "Action", action: launchSurpriseGame },
-    { label: "ðŸªª Open Arcade Passport", sub: "Profile", action: openPassportModal },
-    { label: "âš¡ Open Developer Portal", sub: "Studio", action: () => (window.location.href = "developer.html") },
+    { label: "✦ Surprise Me (Random Game)", sub: "Action", action: launchSurpriseGame },
+    { label: "🪪 Open Arcade Passport", sub: "Profile", action: openPassportModal },
+    { label: "⚡ Open Developer Portal", sub: "Studio", action: () => (window.location.href = "developer.html") },
   ].filter((s) => !q || s.label.toLowerCase().includes(q));
   cmdkItems = [...gameHits, ...shortcuts];
   cmdkIdx = 0;

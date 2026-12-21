@@ -157,9 +157,9 @@ code {
 .link-btn {
   background: none;
   border: none;
-  color: #a995ff;
+  color: var(--accent);
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   padding: 0;
 }
@@ -195,8 +195,8 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  box-shadow: 0 6px 20px rgba(124, 92, 255, 0.35);
+  color: #14120c;
+  box-shadow: 0 6px 20px rgba(245, 184, 65, 0.25);
 }
 
 .logo-icon svg {
@@ -565,8 +565,8 @@ code {
   background: rgba(255, 255, 255, 0.05);
 }
 .nav-link.active {
-  color: #fff;
-  background: rgba(124, 92, 255, 0.18);
+  color: var(--accent);
+  background: rgba(245, 184, 65, 0.14);
 }
 
 .nav-count {
@@ -594,10 +594,10 @@ code {
 }
 .nav-search input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 250, 240, 0.05);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 9px 12px 9px 36px;
+  padding: 9px 48px 9px 36px;
   font-size: 0.88rem;
   outline: none;
   transition: border-color 0.15s, background 0.15s;
@@ -1186,7 +1186,7 @@ code {
 .pill.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: #14120c;
 }
 
 /* ==================== GAMES GRID ==================== */
@@ -1207,7 +1207,7 @@ code {
 }
 .game-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(124, 92, 255, 0.48);
+  border-color: rgba(245, 184, 65, 0.45);
   background: var(--bg-card-hover);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
@@ -1301,13 +1301,13 @@ code {
   height: 54px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: #14120c;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
   padding-left: 3px;
-  box-shadow: 0 8px 24px rgba(124, 92, 255, 0.55);
+  box-shadow: 0 8px 24px rgba(245, 184, 65, 0.42);
 }
 
 .card-body {
@@ -1333,7 +1333,7 @@ code {
   cursor: pointer;
 }
 .card-title:hover {
-  color: #b7a6ff;
+  color: var(--accent);
 }
 
 .card-like-btn {
