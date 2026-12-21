@@ -903,6 +903,7 @@ function render() {
   syncRoleUI();
   updateCounts();
   renderHero();
+  renderAdSlots();
   renderDeveloperPortal();
 
   const toolbar = document.querySelector(".toolbar");
@@ -1201,12 +1202,143 @@ async function openPlayer(gameId) {
 }
 
 function closePlayer() {
+  clearSdkAdOverlay(false);
   const iframe = $("game-iframe");
   iframe.removeAttribute("src");
   iframe.removeAttribute("srcdoc");
   $("player-modal").classList.add("hidden");
   document.body.style.overflow = "";
   state.activeGameId = null;
+}
+
+// ==================== ADS (PORTAL + IN-GAME SDK BRIDGE) ====================
+const ADS_CFG = Object.assign(
+  {
+    ENABLED: true,
+    SHOW_PLACEHOLDERS: true,
+    DEMO_AD_SECONDS: 5,
+    ADSENSE_CLIENT: "",
+    BANNER_SLOT_ID: "",
+    PLAYER_SLOT_ID: "",
+  },
+  SUPABASE_CFG.ADS || {}
+);
+
+let activeAdSession = null;
+
+function renderAdSlots() {
+  const banner = $("portal-banner-ad");
+  const playerAd = $("player-banner-ad");
+  const shouldShow = ADS_CFG.ENABLED && (Boolean(ADS_CFG.ADSENSE_CLIENT) || ADS_CFG.SHOW_PLACEHOLDERS);
+
+  if (banner) {
+    banner.classList.toggle("hidden", !shouldShow || state.activeView !== "discover");
+  }
+  if (playerAd) {
+    playerAd.classList.toggle("hidden", !shouldShow);
+  }
+}
+
+function clearSdkAdOverlay(completed = false) {
+  if (!activeAdSession) return;
+  const { timer, requestId, adType, sourceWindow } = activeAdSession;
+  clearInterval(timer);
+  activeAdSession = null;
+  $("sdk-ad-overlay").classList.add("hidden");
+
+  if (sourceWindow) {
+    sourceWindow.postMessage(
+      {
+        source: "ZORQADE_PORTAL",
+        action: "AD_RESULT",
+        requestId,
+        adType,
+        completed,
+        rewarded: adType === "rewarded" && completed,
+      },
+      "*"
+    );
+  }
+}
+
+function openSdkAdOverlay(adType, requestId, sourceWindow) {
+  if (activeAdSession) clearSdkAdOverlay(false);
+
+  const totalSec = Math.max(2, Number(ADS_CFG.DEMO_AD_SECONDS) || 5);
+  let remaining = totalSec;
+
+  const isRewarded = adType === "rewarded";
+  $("sdk-ad-type-badge").textContent = isRewarded ? "REWARDED AD" : "INTERSTITIAL AD";
+  $("sdk-ad-title").textContent = isRewarded ? "Watch to Unlock Reward" : "Short Ad Break";
+  $("sdk-ad-subtitle").textContent = isRewarded
+    ? "Finish this short ad to claim your in-game bonus."
+    : "Your game will resume right after this ad.";
+
+  const finishBtn = $("sdk-ad-finish-btn");
+  const cancelBtn = $("sdk-ad-cancel-btn");
+  const bar = $("sdk-ad-progress-bar");
+
+  finishBtn.disabled = true;
+  finishBtn.textContent = `Please wait (${remaining}s)`;
+  cancelBtn.textContent = isRewarded ? "Cancel (no reward)" : "Skip";
+  bar.style.width = "0%";
+
+  $("sdk-ad-overlay").classList.remove("hidden");
+
+  const timer = setInterval(() => {
+    remaining -= 1;
+    const pct = Math.min(100, Math.round(((totalSec - remaining) / totalSec) * 100));
+    bar.style.width = pct + "%";
+    if (remaining <= 0) {
+      clearInterval(timer);
+      finishBtn.disabled = false;
+      finishBtn.textContent = isRewarded ? "Claim Reward & Resume" : "Continue Game";
+    } else {
+      finishBtn.textContent = `Please wait (${remaining}s)`;
+    }
+  }, 1000);
+
+  activeAdSession = { timer, requestId, adType, sourceWindow };
+}
+
+function bindAdBridgeEvents() {
+  $("sdk-ad-finish-btn").addEventListener("click", () => clearSdkAdOverlay(true));
+  $("sdk-ad-cancel-btn").addEventListener("click", () => clearSdkAdOverlay(false));
+
+  const copyBtn = $("copy-sdk-snippet-btn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const text = $("sdk-code-snippet").innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Ads SDK code snippet copied!", "success");
+      } catch {
+        showToast("Could not copy automatically — please select and copy the snippet.", "info");
+      }
+    });
+  }
+
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || data.source !== "ZORQADE_GAME_SDK") return;
+    if (data.action === "SHOW_AD") {
+      if (!ADS_CFG.ENABLED) {
+        event.source?.postMessage(
+          {
+            source: "ZORQADE_PORTAL",
+            action: "AD_RESULT",
+            requestId: data.requestId,
+            adType: data.adType,
+            completed: true,
+            rewarded: data.adType === "rewarded",
+          },
+          "*"
+        );
+        return;
+      }
+      openSdkAdOverlay(data.adType === "rewarded" ? "rewarded" : "interstitial", data.requestId, event.source);
+    }
+  });
 }
 
 function restartGame() {
@@ -1704,6 +1836,7 @@ async function init() {
   state.comments = readJson(KEYS.COMMENTS, {});
   state.plays = readJson(KEYS.PLAYS, {});
   bindEvents();
+  bindAdBridgeEvents();
 
   if (USE_SUPABASE) {
     $("demo-login-btn").classList.add("hidden");

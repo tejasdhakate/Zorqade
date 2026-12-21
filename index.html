@@ -284,6 +284,14 @@
         </div>
       </section>
 
+      <!-- Portal-Level Banner Ad Slot -->
+      <div id="portal-banner-ad" class="ad-slot ad-slot-banner hidden" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-slot-inner" id="portal-banner-ad-inner">
+          <span class="ad-placeholder-text">Portal Banner Ad Slot (728×90) — Add your AdSense ID in <code>config.js</code></span>
+        </div>
+      </div>
+
       <!-- Developer Portal Section (only on Developers view) -->
       <section id="developer-portal" class="dev-portal hidden">
         <!-- Non-Developer Onboarding Gate -->
@@ -395,6 +403,31 @@
               <p class="muted">Games run safely inside an isolated iframe (<code>16:9</code> player with fullscreen). You can edit or delete your published games anytime below.</p>
             </div>
           </div>
+
+          <div class="dev-sdk-card">
+            <div class="dev-sdk-info">
+              <span class="hero-badge">Monetization SDK</span>
+              <h3>Zorqade In-Game Ads SDK (Optional)</h3>
+              <p class="muted">
+                Portal banner ads run automatically outside your game—no code needed. If you also want <strong>interstitial</strong> or <strong>rewarded ads</strong> inside your game (e.g. extra life or bonus coins), include <code>zorqade-sdk.js</code>.
+              </p>
+              <div class="dev-sdk-actions">
+                <a class="btn btn-secondary btn-sm" href="zorqade-sdk.js" download="zorqade-sdk.js">Download zorqade-sdk.js</a>
+                <button type="button" class="btn btn-ghost btn-sm" id="copy-sdk-snippet-btn">Copy Code Snippet</button>
+              </div>
+            </div>
+            <pre class="sdk-code-box" id="sdk-code-snippet"><code>&lt;script src="https://zorqade.vercel.app/zorqade-sdk.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  // Between levels
+  await ZorqadeSDK.showInterstitial();
+
+  // Rewarded ad (revive / coins)
+  const res = await ZorqadeSDK.showRewarded();
+  if (res.rewarded) {
+    grantBonusCoins();
+  }
+&lt;/script&gt;</code></pre>
+          </div>
         </div>
       </section>
 
@@ -473,6 +506,30 @@
           allow="fullscreen; gamepad"
           allowfullscreen
         ></iframe>
+
+        <!-- In-Game SDK Ad Overlay -->
+        <div id="sdk-ad-overlay" class="sdk-ad-overlay hidden" role="dialog" aria-label="In-game advertisement">
+          <div class="sdk-ad-box">
+            <span class="ad-label" id="sdk-ad-type-badge">SPONSORED AD</span>
+            <h3 id="sdk-ad-title">Loading Ad...</h3>
+            <p class="muted" id="sdk-ad-subtitle">Support the developer by watching this short ad.</p>
+            <div class="sdk-ad-progress">
+              <div class="sdk-ad-progress-bar" id="sdk-ad-progress-bar"></div>
+            </div>
+            <div class="sdk-ad-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="sdk-ad-finish-btn" disabled>Please wait (5s)</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="sdk-ad-cancel-btn">Skip</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Banner Ad Slot -->
+      <div id="player-banner-ad" class="ad-slot ad-slot-player hidden" aria-label="Advertisement">
+        <span class="ad-label">Ad</span>
+        <div class="ad-slot-inner" id="player-banner-ad-inner">
+          <span class="ad-placeholder-text">Player Ad Slot — Configure AdSense in <code>config.js</code></span>
+        </div>
       </div>
 
       <div class="player-details">

@@ -1603,6 +1603,168 @@ code {
   border-top: 1px solid var(--border);
 }
 
+/* ==================== ADS & SDK ==================== */
+.ad-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  padding: 12px 16px;
+}
+
+.ad-slot-banner {
+  min-height: 76px;
+  margin-bottom: 24px;
+}
+
+.ad-slot-player {
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  min-height: 54px;
+  padding: 8px 16px;
+}
+
+.ad-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b7c2df;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.ad-slot-inner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+}
+
+.ad-placeholder-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.dev-sdk-card {
+  margin-top: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.dev-sdk-info h3 {
+  margin: 8px 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.dev-sdk-info p {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.dev-sdk-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sdk-code-box {
+  margin: 0;
+  padding: 14px;
+  background: #070910;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.sdk-code-box code {
+  background: none;
+  padding: 0;
+  color: #9be8ff;
+}
+
+.sdk-ad-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(5, 7, 14, 0.92);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sdk-ad-box {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.sdk-ad-box h3 {
+  margin: 12px 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.sdk-ad-box p {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+}
+
+.sdk-ad-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.sdk-ad-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.25s linear;
+}
+
+.sdk-ad-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+@media (max-width: 960px) {
+  .dev-sdk-card {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Toast */
 .toast-container {
   position: fixed;
