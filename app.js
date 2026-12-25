@@ -116,7 +116,7 @@
         $("empty-desc").textContent = "Try a different search keyword or reset your filters.";
       } else {
         $("empty-title").textContent = "No apps published yet";
-        $("empty-desc").textContent = "Open the Admin panel to add your first app using a GitHub Releases link.";
+        $("empty-desc").textContent = "New apps are coming soon. Check back shortly!";
       }
       return;
     }
