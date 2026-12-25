@@ -3,89 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Terms of Service — Zorqade</title>
+  <title>Terms of Service — Zorqade App Store</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="index.html" class="brand-logo" style="text-decoration:none">
-        <span class="logo-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
-            <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
           </svg>
         </span>
-        <span>Zorqade</span>
+        <span class="brand-name">Zorqade</span>
+        <span class="brand-pill">Store</span>
       </a>
-      <a href="index.html" class="btn btn-secondary btn-sm">← Back to Zorqade</a>
+      <div class="topbar-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">← Back to Store</a>
+      </div>
     </div>
   </header>
 
   <main class="legal-main">
     <article class="legal-card">
-      <span class="hero-badge">Legal</span>
+      <span class="badge badge-jade">Legal</span>
       <h1>Terms of Service</h1>
-      <p class="legal-meta">Last updated: December 21, 2026</p>
+      <p class="legal-meta">Last updated: December 25, 2026</p>
 
       <p>
-        By accessing or using <strong>Zorqade</strong>, you agree to be bound by these Terms of Service. If you do not agree, please do not use the website.
+        By accessing or downloading apps from <strong>Zorqade App Store</strong>, you agree to these terms.
       </p>
 
-      <h2>1. Accounts &amp; Eligibility</h2>
+      <h2>1. Direct Downloads</h2>
       <p>
-        You are responsible for maintaining the security of your account credentials and for all activity conducted under your account. Do not impersonate others or create misleading accounts.
+        All listed apps are provided via direct download links (such as GitHub Releases). Please review platform compatibility and version details before installing.
       </p>
 
-      <h2>2. Developer Content &amp; Publishing Rules</h2>
+      <h2>2. Acceptable Use</h2>
       <p>
-        When registering as a developer and publishing games on Zorqade, you confirm that:
-      </p>
-      <ul>
-        <li>You own the rights to the game, artwork, and code you upload, or have permission to distribute them.</li>
-        <li>Your games do <strong>not</strong> contain malware, phishing scripts, crypto-miners, illegal content, hate speech, or adult/explicit material.</li>
-        <li>You grant Zorqade a non-exclusive license to host, display, and stream your published game to players on the platform.</li>
-      </ul>
-
-      <h2>3. Player Conduct</h2>
-      <p>
-        Players agree not to post spam, harassment, or malicious links in comments, and not to attempt to bypass security sandboxes, manipulate play counts, or disrupt the service.
+        Do not attempt to disrupt this website, abuse linked hosting services, or misrepresent apps published here as your own.
       </p>
 
-      <h2>4. Moderation &amp; Removal</h2>
+      <h2>3. Disclaimer</h2>
       <p>
-        We reserve the right to remove any game, comment, or account that violates these Terms or harms the community, with or without prior notice.
+        Apps are provided "as is" without warranties of any kind. Always verify files downloaded from the internet before running them on your device.
       </p>
 
-      <h2>5. Advertising</h2>
+      <h2>4. Updates &amp; Removals</h2>
       <p>
-        Zorqade may display portal-level or in-game advertisements to support hosting and platform operations.
-      </p>
-
-      <h2>6. Disclaimer &amp; Limitation of Liability</h2>
-      <p>
-        Zorqade is provided "as is" without warranties of any kind. We are not liable for any damages arising from the use of the website or third-party/developer-submitted games.
-      </p>
-
-      <h2>7. Contact</h2>
-      <p>
-        Questions about these Terms? Please reach out on our <a href="contact.html" class="legal-link">Contact Us</a> page.
+        We may update, archive, or remove any listed app at any time without prior notice. For questions or takedown requests, please use our <a href="contact.html" class="legal-link">Contact</a> page.
       </p>
     </article>
   </main>
 
   <footer class="footer">
-    <div class="footer-inner">
-      <span><strong>Zorqade</strong> — HTML5 Game Portal</span>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="about.html">About Us</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="terms.html">Terms of Service</a>
-        <a href="contact.html">Contact Us</a>
-      </nav>
+    <div class="container footer-inner">
+      <div>
+        <strong>Zorqade App Store</strong>
+        <span class="muted"> • Direct downloads powered by GitHub Releases</span>
+      </div>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact</a>
+      </div>
     </div>
   </footer>
 </body>
