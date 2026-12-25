@@ -1,20 +1,22 @@
-/* Zorqade App Store — Admin Panel Styles (Deep Teal, Warm Sand & Burnt Orange) */
+/* Zorqade App Store — Admin Panel Styles (Apple Modern Light Theme) */
 .login-card {
   max-width: 460px;
   margin: 44px auto;
   padding: 34px;
-  border-radius: 22px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-card);
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: var(--surface);
   text-align: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  box-shadow: var(--shadow-md);
 }
 
 .login-card h1 {
   font-family: var(--font-display);
   font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin: 0 0 8px;
-  color: var(--sand);
+  color: var(--text);
 }
 
 .login-card p {
@@ -32,7 +34,7 @@
 }
 
 .form-error {
-  color: #ffb0a4;
+  color: var(--danger);
   font-size: 0.85rem;
   margin: 10px 0 0;
 }
@@ -49,13 +51,14 @@
   padding: 20px 22px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--bg-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .kpi-lbl {
   display: block;
   font-size: 0.78rem;
-  color: var(--mist);
+  color: var(--text-soft);
   margin-bottom: 4px;
 }
 
@@ -63,28 +66,28 @@
   font-family: var(--font-display);
   font-size: 1.9rem;
   font-weight: 700;
-  color: var(--sand);
+  color: var(--text);
 }
 
 /* Helper Box */
 .helper-box {
   padding: 15px 18px;
   border-radius: 14px;
-  border: 1px solid rgba(127, 179, 184, 0.30);
-  background: rgba(15, 61, 62, 0.34);
+  border: 1px solid rgba(0, 122, 255, 0.18);
+  background: rgba(0, 122, 255, 0.05);
   margin-bottom: 18px;
   font-size: 0.85rem;
   color: var(--text-muted);
 }
 
-.helper-box strong { color: var(--sand); }
+.helper-box strong { color: var(--text); }
 .helper-box ol { margin: 8px 0 0; padding-left: 18px; }
 .helper-box li { margin: 4px 0; }
 .helper-box code {
   padding: 1px 6px;
   border-radius: 5px;
-  background: rgba(10, 15, 20, 0.55);
-  color: #F4A974;
+  background: rgba(0, 122, 255, 0.10);
+  color: var(--blue);
   font-size: 0.8rem;
 }
 
@@ -93,8 +96,9 @@
   padding: 26px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--bg-card);
+  background: var(--surface);
   margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
 }
 
 .panel-head {
@@ -108,8 +112,9 @@
 .panel-head h2 {
   font-family: var(--font-display);
   font-size: 1.25rem;
+  font-weight: 700;
   margin: 0;
-  color: var(--sand);
+  color: var(--text);
 }
 
 /* Form */
@@ -140,26 +145,27 @@
 .field label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--mist);
+  color: var(--text-muted);
 }
 
 .input {
   width: 100%;
-  min-height: 42px;
-  padding: 9px 13px;
+  min-height: 40px;
+  padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid var(--border);
-  background: rgba(10, 15, 20, 0.62);
-  color: var(--sand);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-body);
   font-size: 0.88rem;
   outline: none;
-  transition: border-color 0.16s, box-shadow 0.16s;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
 .input:focus {
-  border-color: var(--orange);
-  box-shadow: 0 0 0 3px rgba(198, 96, 31, 0.18);
+  background: var(--surface);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
 }
 .textarea { resize: vertical; line-height: 1.5; }
 
@@ -184,10 +190,10 @@
   align-items: center;
   gap: 8px;
   font-size: 0.88rem;
-  color: var(--sand);
+  color: var(--text);
   cursor: pointer;
 }
-.check-label input { width: 16px; height: 16px; accent-color: var(--orange); }
+.check-label input { width: 16px; height: 16px; accent-color: var(--blue); }
 
 .form-footer {
   display: flex;
@@ -210,8 +216,8 @@
   text-align: left;
   font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--mist);
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
 }
@@ -235,7 +241,7 @@
   height: 40px;
   border-radius: 10px;
   overflow: hidden;
-  background: var(--bg-elevated);
+  background: var(--bg);
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
