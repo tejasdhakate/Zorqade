@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "id": "invoix-hvyr",
+    "name": "Invoix",
+    "developer_name": "Tejas Dhakate",
+    "tagline": "Create, manage, and share professional invoices in seconds.",
+    "platform": "Android",
+    "category": "Tools",
+    "version": "1.0.0",
+    "file_size": "13.5",
+    "download_url": "https://github.com/tejasdhakate/Invoix/releases/tag/v1.0.0",
+    "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798216265480_xgsol.png",
+    "screenshots": [
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216755390_l9twg.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216757956_cqs1f.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216760505_wiptd.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216763160_mtt13.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216765823_7plhg.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216768305_vy9gr.png"
+    ],
+    "description": "Invoix is a fast, clean, and lightweight invoicing app built to help freelancers, small businesses, and creators generate professional invoices effortlessly.\n\nKey Features:\n• Create clean, ready-to-share invoices in seconds\n• Manage clients, items, quantities, taxes, and totals automatically\n• Track invoice status (Paid / Pending) at a glance\n• Export and share invoices directly with clients\n• Fast, clutter-free interface with smooth performance\n\nInstallation:\n1. Download the latest release file using the Download button above.\n2. Open the downloaded file to install Invoix on your device.",
+    "changelog": "Initial release v1.0.0 — Fast invoice creation, clean UI, and easy sharing.",
+    "is_published": true,
+    "featured": true,
+    "created_at": "2026-12-25T16:41:00.612Z",
+    "updated_at": "2026-12-25T16:41:00.612Z"
+  }
+]
