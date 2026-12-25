@@ -3,901 +3,251 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zorqade — Upload & Play Games</title>
+  <title>Zorqade — Fast, Direct App Store</title>
+  <meta name="description" content="Download verified apps directly with no login required. Fast GitHub-hosted downloads for Android, Windows, macOS, Linux, and Web." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- AUTH VIEW (Login / Register) -->
-  <section id="auth-view" class="auth-screen">
-    <div class="auth-backdrop">
-      <div class="glow glow-1"></div>
-      <div class="glow glow-2"></div>
-      <div class="grid-overlay"></div>
-    </div>
-
-    <div class="auth-container">
-      <!-- Left Showcase Panel -->
-      <div class="auth-showcase">
-        <div class="brand-logo brand-logo-lg">
-          <span class="logo-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="6" width="20" height="12" rx="4"></rect>
-              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
-            </svg>
-          </span>
-          <span>Zorqade</span>
-        </div>
-
-        <h1 class="showcase-title">Upload, Share &amp; Play Games Instantly.</h1>
-        <p class="showcase-subtitle">
-          Your personal arcade hub for browser games. Upload HTML5 games, play straight in a sandboxed player, track plays, and build your collection.
-        </p>
-
-        <div class="showcase-features">
-          <div class="feature-item">
-            <span class="feature-badge">01</span>
-            <div>
-              <strong>Instant Browser Player</strong>
-              <p>Play HTML5 &amp; embed games fullscreen in a safe sandbox.</p>
-            </div>
-          </div>
-          <div class="feature-item">
-            <span class="feature-badge">02</span>
-            <div>
-              <strong>One-Click Game Upload</strong>
-              <p>Upload single `.html` games or paste an external game URL.</p>
-            </div>
-          </div>
-          <div class="feature-item">
-            <span class="feature-badge">03</span>
-            <div>
-              <strong>Creator Studio &amp; Library</strong>
-              <p>Manage your uploads, favorites, ratings, and comments.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="showcase-stats">
-          <div>
-            <span class="stat-val" id="auth-stat-games">3</span>
-            <span class="stat-label">Ready Games</span>
-          </div>
-          <div>
-            <span class="stat-val">HTML5</span>
-            <span class="stat-label">Sandboxed Play</span>
-          </div>
-          <div>
-            <span class="stat-val">Free</span>
-            <span class="stat-label">Self-Hosted</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Auth Card -->
-      <div class="auth-card">
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Sign In</button>
-          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Create Account</button>
-        </div>
-
-        <!-- Login Form -->
-        <form id="login-form" class="auth-form" novalidate>
-          <h2>Welcome back</h2>
-          <p class="auth-desc">Sign in to access your games and upload studio.</p>
-
-          <div class="form-group">
-            <label for="login-email">Email or Username</label>
-            <input type="text" id="login-email" placeholder="you@example.com" autocomplete="username" required />
-          </div>
-
-          <div class="form-group">
-            <label for="login-password">Password</label>
-            <div class="password-wrap">
-              <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required />
-              <button type="button" class="toggle-pw" data-target="login-password" aria-label="Show password">Show</button>
-            </div>
-          </div>
-
-          <div class="form-row-between">
-            <label class="checkbox-label">
-              <input type="checkbox" id="login-remember" checked />
-              <span>Keep me signed in</span>
-            </label>
-            <button type="button" class="link-btn" id="forgot-pw-btn">Forgot password?</button>
-          </div>
-
-          <p id="login-error" class="form-error hidden"></p>
-
-          <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
-
-          <div class="auth-divider"><span>or</span></div>
-
-          <button type="button" class="btn btn-google btn-block" data-google-login>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-
-          <button type="button" id="demo-login-btn" class="btn btn-secondary btn-block">
-            Continue with Demo Account
-          </button>
-          <p class="auth-hint">Demo: <code>demo@zorqade.gg</code> / <code>demo1234</code></p>
-        </form>
-
-        <!-- Register Form -->
-        <form id="register-form" class="auth-form hidden" novalidate>
-          <h2>Create your account</h2>
-          <p class="auth-desc">Start uploading and playing games in seconds.</p>
-
-          <div class="form-group">
-            <label for="reg-username">Username</label>
-            <input type="text" id="reg-username" placeholder="e.g. PixelRider" autocomplete="username" required minlength="3" maxlength="24" />
-          </div>
-
-          <div class="form-group">
-            <label for="reg-email">Email Address</label>
-            <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" required />
-          </div>
-
-          <div class="form-group">
-            <label for="reg-password">Password</label>
-            <div class="password-wrap">
-              <input type="password" id="reg-password" placeholder="At least 6 characters" autocomplete="new-password" required minlength="6" />
-              <button type="button" class="toggle-pw" data-target="reg-password" aria-label="Show password">Show</button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="reg-confirm">Confirm Password</label>
-            <div class="password-wrap">
-              <input type="password" id="reg-confirm" placeholder="Re-enter your password" autocomplete="new-password" required />
-              <button type="button" class="toggle-pw" data-target="reg-confirm" aria-label="Show password">Show</button>
-            </div>
-          </div>
-
-          <p id="register-error" class="form-error hidden"></p>
-
-          <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
-
-          <div class="auth-divider"><span>or</span></div>
-
-          <button type="button" class="btn btn-google btn-block" data-google-login>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-            <span>Sign up with Google</span>
-          </button>
-        </form>
-
-        <nav class="auth-legal-links" aria-label="Legal links">
-          <a href="about.html">About</a>
-          <span>•</span>
-          <a href="privacy.html">Privacy Policy</a>
-          <span>•</span>
-          <a href="terms.html">Terms</a>
-          <span>•</span>
-          <a href="contact.html">Contact</a>
-        </nav>
-      </div>
-    </div>
-  </section>
-
-  <!-- MAIN PORTAL APP -->
-  <div id="app-view" class="app-shell hidden">
-    <!-- Top Navbar -->
-    <header class="navbar">
-      <div class="nav-inner">
-        <div class="nav-left">
-          <button type="button" class="brand-logo" id="logo-home-btn">
-            <span class="logo-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
-                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
-              </svg>
-            </span>
-            <span>Zorqade</span>
-          </button>
-
-          <nav class="nav-links" aria-label="Main navigation">
-            <button type="button" class="nav-link active" data-view="discover">Discover</button>
-            <button type="button" class="nav-link" data-view="favorites">Favorites <span class="nav-count" id="nav-fav-count">0</span></button>
-            <button type="button" class="nav-link" data-view="developers">Developers <span class="nav-count" id="nav-upload-count">0</span></button>
-          </nav>
-        </div>
-
-        <div class="nav-search">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
+  <!-- Sticky Top Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand" aria-label="Zorqade App Store Home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
           </svg>
-          <input type="search" id="search-input" placeholder="Search games, moods, tags..." aria-label="Search games" />
-          <span class="kbd-hint">⌘K</span>
-        </div>
+        </span>
+        <span class="brand-name">Zorqade</span>
+        <span class="brand-pill">Store</span>
+      </a>
 
-        <div class="nav-right">
-          <button type="button" class="btn surprise-btn btn-sm" id="surprise-me-btn" title="Launch a random game">✦ Surprise Me</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="open-passport-btn" title="Arcade Passport">Passport</button>
-          <button type="button" class="btn btn-primary hidden" id="open-upload-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            <span>Upload Game</span>
-          </button>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.3-4.3"></path>
+        </svg>
+        <input type="search" id="search-input" placeholder="Search apps, tools, platforms..." autocomplete="off" />
+        <kbd class="search-kbd">/</kbd>
+      </div>
 
-          <button type="button" class="btn btn-secondary" id="nav-become-dev-btn">
-            <span>Become a Developer</span>
-          </button>
+      <div class="topbar-actions">
+        <span class="no-login-badge" title="No account required to download">Direct Download</span>
+        <a href="admin.html" class="btn btn-ghost btn-sm">Admin</a>
+      </div>
+    </div>
+  </header>
 
-          <div class="user-menu-wrap">
-            <button type="button" class="user-pill" id="user-menu-btn" aria-expanded="false">
-              <span class="user-avatar" id="user-avatar">P</span>
-              <span class="user-name" id="user-name">Player</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                <polyline points="6 9 12 15 18 9"></polyline>
+  <main class="container main-content">
+    <!-- Featured Hero Section -->
+    <section id="hero-section" class="hero hidden" aria-label="Featured App">
+      <div class="hero-glow"></div>
+      <div class="hero-body">
+        <div class="hero-icon-wrap" id="hero-icon"></div>
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span class="badge badge-amber">Featured</span>
+            <span class="badge badge-jade" id="hero-platform">Android</span>
+            <span class="badge badge-muted" id="hero-version">v1.0.0</span>
+          </div>
+          <h1 id="hero-title">App Name</h1>
+          <p id="hero-tagline">Short description of the featured app.</p>
+          <div class="hero-meta">
+            <span id="hero-dev">by Zorqade</span>
+            <span>•</span>
+            <span id="hero-size" class="tabular">—</span>
+            <span>•</span>
+            <span id="hero-updated">Latest release</span>
+          </div>
+          <div class="hero-actions">
+            <button type="button" id="hero-download-btn" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
+              Download Now
             </button>
-            <div class="user-dropdown hidden" id="user-dropdown">
-              <div class="dropdown-header">
-                <strong id="dropdown-username">Player</strong>
-                <span id="dropdown-email">player@example.com</span>
-                <span class="role-pill" id="dropdown-role">Player</span>
-              </div>
-              <button type="button" class="dropdown-item" data-view-jump="developers">Developer Section</button>
-              <a href="developer.html" class="dropdown-item" style="display:block;text-decoration:none">Developer Portal ↗</a>
-              <button type="button" class="dropdown-item" data-view-jump="favorites">Saved Favorites</button>
-              <button type="button" class="dropdown-item hidden" id="dropdown-upload-btn">Upload New Game</button>
-              <div class="dropdown-sep"></div>
-              <button type="button" class="dropdown-item danger" id="logout-btn">Sign Out</button>
-            </div>
+            <button type="button" id="hero-details-btn" class="btn btn-secondary btn-lg">View Details</button>
           </div>
         </div>
       </div>
-    </header>
+    </section>
 
-    <!-- Mobile nav tabs -->
-    <div class="mobile-nav">
-      <button type="button" class="nav-link active" data-view="discover">Discover</button>
-      <button type="button" class="nav-link" data-view="favorites">Favorites</button>
-      <button type="button" class="nav-link" data-view="developers">Developers</button>
+    <!-- Store Intro Banner (shown when no featured app is set yet) -->
+    <section id="store-intro" class="intro-banner">
+      <div>
+        <div class="intro-kicker">No Login Required • Hosted on GitHub Releases</div>
+        <h1>Fast, clean downloads. Zero clutter.</h1>
+        <p>Browse curated apps for Android, Windows, macOS, Linux, and Web. Click once to download directly.</p>
+      </div>
+      <div class="intro-stats">
+        <div class="stat-box">
+          <span class="stat-val tabular" id="stat-total-apps">0</span>
+          <span class="stat-lbl">Apps</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">Free</span>
+          <span class="stat-lbl">Direct</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform & Category Filters -->
+    <section class="filters-bar" aria-label="Filter apps">
+      <div class="platform-pills" id="platform-pills">
+        <button type="button" class="pill active" data-platform="All">All Platforms</button>
+        <button type="button" class="pill" data-platform="Android">Android</button>
+        <button type="button" class="pill" data-platform="Windows">Windows</button>
+        <button type="button" class="pill" data-platform="macOS">macOS</button>
+        <button type="button" class="pill" data-platform="Linux">Linux</button>
+        <button type="button" class="pill" data-platform="Web">Web</button>
+      </div>
+
+      <div class="filter-controls">
+        <select id="category-select" class="select-input" aria-label="Category">
+          <option value="All">All Categories</option>
+          <option value="Productivity">Productivity</option>
+          <option value="Tools">Tools</option>
+          <option value="Utilities">Utilities</option>
+          <option value="Media">Media</option>
+          <option value="Education">Education</option>
+          <option value="Social">Social</option>
+          <option value="Games">Games</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <select id="sort-select" class="select-input" aria-label="Sort by">
+          <option value="newest">Newest</option>
+          <option value="name">Name (A–Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Apps Grid Header -->
+    <div class="section-head">
+      <h2 id="grid-heading">All Apps</h2>
+      <span id="grid-count" class="muted tabular">0 apps</span>
     </div>
 
-    <main class="main-content">
-      <!-- Featured Hero Vertical Slider (only on Discover) -->
-      <section id="hero-banner" class="hero-slider-wrap" aria-label="Featured games showcase">
-        <div id="hero-slider" class="hero-slider"></div>
-        <div id="hero-dots" class="hero-dots" aria-label="Slide controls"></div>
-      </section>
+    <!-- Apps Grid -->
+    <section id="apps-grid" class="apps-grid" aria-live="polite"></section>
 
-      <!-- Portal-Level Banner Ad Slot -->
-      <div id="portal-banner-ad" class="ad-slot ad-slot-banner hidden" aria-label="Advertisement">
-        <span class="ad-label">Advertisement</span>
-        <div class="ad-slot-inner" id="portal-banner-ad-inner">
-          <span class="ad-placeholder-text">Portal Banner Ad Slot (728×90) — Add your AdSense ID in <code>config.js</code></span>
+    <!-- Loading State -->
+    <div id="loading-state" class="state-card">
+      <div class="spinner"></div>
+      <p>Loading apps...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="state-card hidden">
+      <div class="empty-icon">📦</div>
+      <h3 id="empty-title">No apps yet</h3>
+      <p id="empty-desc">The store is ready. Open the Admin panel to add your first app using a GitHub Releases link.</p>
+      <a href="admin.html" class="btn btn-primary">Open Admin Panel</a>
+    </div>
+  </main>
+
+  <!-- App Detail Modal -->
+  <div id="app-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close">✕</button>
+
+      <div class="modal-head">
+        <div class="modal-icon" id="modal-icon"></div>
+        <div class="modal-head-info">
+          <div class="hero-badges">
+            <span class="badge badge-jade" id="modal-platform">Android</span>
+            <span class="badge badge-muted" id="modal-category">Tools</span>
+            <span class="badge badge-muted" id="modal-version">v1.0.0</span>
+          </div>
+          <h2 id="modal-title">App Name</h2>
+          <p id="modal-dev" class="muted">by Zorqade</p>
         </div>
       </div>
 
-      <!-- Developer Portal Section (only on Developers view) -->
-      <section id="developer-portal" class="dev-portal hidden">
-        <!-- Non-Developer Onboarding Gate -->
-        <div id="dev-onboarding" class="dev-onboard-card hidden">
-          <div class="dev-onboard-info">
-            <span class="hero-badge">Developer Access Required</span>
-            <h1>Create Your Developer Account</h1>
-            <p class="muted">
-              Regular player accounts can browse, play, like, and comment on games. To upload and publish your own HTML5 games on Zorqade, first activate your free <strong>Developer Account</strong>.
-            </p>
-            <div class="dev-benefits">
-              <div class="dev-benefit">✓ Publish HTML5 (<code>.html</code>) games or embed URLs</div>
-              <div class="dev-benefit">✓ Manage, edit, and delete your published games</div>
-              <div class="dev-benefit">✓ Track plays, likes, and player comments</div>
-              <div class="dev-benefit">✓ Download our ready-to-edit starter game template</div>
-            </div>
-            <button type="button" class="btn btn-secondary" id="dev-onboard-template-btn">
-              Download Starter Template (.html)
-            </button>
-          </div>
-
-          <form id="dev-register-form" class="dev-register-form" novalidate>
-            <h3>Register as Developer</h3>
-            <p class="muted" style="font-size:0.86rem;margin:0 0 16px;">Your current account (<strong id="dev-reg-email">user</strong>) will be upgraded to a Developer account.</p>
-
-            <div class="form-group">
-              <label for="dev-studio-input">Studio / Developer Name *</label>
-              <input type="text" id="dev-studio-input" placeholder="e.g. Nova Arcade Studio" minlength="3" maxlength="36" required />
-            </div>
-
-            <div class="form-group">
-              <label for="dev-website-input">Portfolio or Website (optional)</label>
-              <input type="url" id="dev-website-input" placeholder="https://yourstudio.com" />
-            </div>
-
-            <div class="form-group">
-              <label for="dev-bio-input">Short Developer Bio (optional)</label>
-              <textarea id="dev-bio-input" rows="2" placeholder="What kind of games do you build?" maxlength="200"></textarea>
-            </div>
-
-            <div class="form-group">
-              <label class="checkbox-label">
-                <input type="checkbox" id="dev-agree-check" required />
-                <span>I agree to publish safe, original HTML5 games that follow Zorqade guidelines.</span>
-              </label>
-            </div>
-
-            <p id="dev-register-error" class="form-error hidden"></p>
-
-            <button type="submit" class="btn btn-primary btn-block btn-lg">Create Developer Account</button>
-          </form>
+      <div class="modal-meta-grid">
+        <div class="meta-cell">
+          <span class="meta-lbl">Platform</span>
+          <span class="meta-val" id="modal-platform-box">Android</span>
         </div>
-
-        <!-- Redirect note for registered Developers (auto-redirects to developer.html) -->
-        <div id="dev-dashboard" class="hidden"></div>
-      </section>
-
-      <!-- Section Heading & Filters -->
-      <section class="toolbar">
-        <div class="toolbar-top">
-          <div>
-            <h2 id="section-title">All Games</h2>
-            <p id="section-subtitle" class="muted">Browse playable HTML5 games and community uploads.</p>
-          </div>
-          <div class="sort-wrap">
-            <label for="sort-select">Sort by</label>
-            <select id="sort-select">
-              <option value="popular">Most Played</option>
-              <option value="liked">Most Liked</option>
-              <option value="newest">Newest</option>
-              <option value="title">A – Z</option>
-            </select>
-          </div>
+        <div class="meta-cell">
+          <span class="meta-lbl">File Size</span>
+          <span class="meta-val tabular" id="modal-size">—</span>
         </div>
-
-        <div class="mood-pills" id="mood-pills" aria-label="Mood and time filters">
-          <button type="button" class="mood-pill active" data-mood="All">All Vibes</button>
-          <button type="button" class="mood-pill" data-mood="2-Min Break">2-Min Break</button>
-          <button type="button" class="mood-pill" data-mood="High-Score Rush">High-Score Rush</button>
-          <button type="button" class="mood-pill" data-mood="Brain Teaser">Brain Teaser</button>
-          <button type="button" class="mood-pill" data-mood="Chill & Cozy">Chill &amp; Cozy</button>
-          <button type="button" class="mood-pill" data-mood="One-Hand Mobile">One-Hand Mobile</button>
-          <button type="button" class="mood-pill" data-mood="Fresh Drops">Fresh Drops</button>
-          <button type="button" class="mood-pill" data-mood="Under 1 MB Wonders">Under 1 MB Wonders</button>
+        <div class="meta-cell">
+          <span class="meta-lbl">Version</span>
+          <span class="meta-val tabular" id="modal-ver-box">1.0.0</span>
         </div>
-
-        <div class="category-pills" id="category-pills">
-          <button type="button" class="pill active" data-cat="All">All</button>
-          <button type="button" class="pill" data-cat="Arcade">Arcade</button>
-          <button type="button" class="pill" data-cat="Action">Action</button>
-          <button type="button" class="pill" data-cat="Puzzle">Puzzle</button>
-          <button type="button" class="pill" data-cat="Racing">Racing</button>
-          <button type="button" class="pill" data-cat="Strategy">Strategy</button>
-          <button type="button" class="pill" data-cat="Sports">Sports</button>
-          <button type="button" class="pill" data-cat="Other">Other</button>
-        </div>
-      </section>
-
-      <!-- Games Grid -->
-      <section id="games-grid" class="games-grid" aria-live="polite"></section>
-
-      <!-- Empty State -->
-      <section id="empty-state" class="empty-state hidden">
-        <div class="empty-icon">🎮</div>
-        <h3 id="empty-title">No games found</h3>
-        <p id="empty-desc">Try another search or upload your first game to get started.</p>
-        <button type="button" class="btn btn-primary" id="empty-action-btn">Upload a Game</button>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="footer-inner">
-        <span><strong>Zorqade</strong></span>
-        <nav class="footer-links" aria-label="Footer navigation">
-          <a href="about.html">About Us</a>
-          <a href="privacy.html">Privacy Policy</a>
-          <a href="terms.html">Terms of Service</a>
-          <a href="contact.html">Contact Us</a>
-        </nav>
-      </div>
-    </footer>
-  </div>
-
-  <!-- GAME PLAYER MODAL -->
-  <div id="player-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
-    <div class="modal-backdrop" data-close="player-modal"></div>
-    <div class="player-shell">
-      <div class="player-topbar">
-        <div class="player-title-wrap">
-          <span class="player-cat-badge" id="player-category">Arcade</span>
-          <h2 id="player-title">Game Title</h2>
-          <span class="muted" id="player-uploader">by Zorqade</span>
-        </div>
-        <div class="player-controls">
-          <button type="button" class="btn btn-ghost btn-sm" id="player-restart-btn" title="Restart Game">↻ Restart</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="player-theater-btn" title="Theater Mode">▭ Theater</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="player-share-btn" title="Share Link">↗ Share</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="player-fullscreen-btn" title="Fullscreen">⛶ Fullscreen</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="player-close-btn" aria-label="Close player">✕ Close</button>
+        <div class="meta-cell">
+          <span class="meta-lbl">Updated</span>
+          <span class="meta-val" id="modal-updated">—</span>
         </div>
       </div>
 
-      <div class="player-stage-wrap" id="player-stage-wrap">
-        <iframe
-          id="game-iframe"
-          title="Game Player"
-          sandbox="allow-scripts allow-pointer-lock"
-          allow="fullscreen; gamepad"
-          allowfullscreen
-        ></iframe>
+      <div class="modal-actions">
+        <button type="button" id="modal-download-btn" class="btn btn-primary btn-lg flex-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download Direct
+        </button>
+        <button type="button" id="modal-copy-btn" class="btn btn-secondary btn-lg">Copy Link</button>
+      </div>
+      <p class="modal-source-note" id="modal-source-note">Hosted directly on GitHub Releases • No login required</p>
 
-        <!-- In-Game SDK Ad Overlay -->
-        <div id="sdk-ad-overlay" class="sdk-ad-overlay hidden" role="dialog" aria-label="In-game advertisement">
-          <div class="sdk-ad-box">
-            <span class="ad-label" id="sdk-ad-type-badge">SPONSORED AD</span>
-            <h3 id="sdk-ad-title">Loading Ad...</h3>
-            <p class="muted" id="sdk-ad-subtitle">Support the developer by watching this short ad.</p>
-            <div class="sdk-ad-progress">
-              <div class="sdk-ad-progress-bar" id="sdk-ad-progress-bar"></div>
-            </div>
-            <div class="sdk-ad-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="sdk-ad-finish-btn" disabled>Please wait (5s)</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="sdk-ad-cancel-btn">Skip</button>
-            </div>
-          </div>
-        </div>
+      <!-- Screenshots -->
+      <div id="modal-shots-wrap" class="modal-section hidden">
+        <h3>Screenshots</h3>
+        <div id="modal-shots" class="shots-row"></div>
       </div>
 
-      <!-- Player Banner Ad Slot -->
-      <div id="player-banner-ad" class="ad-slot ad-slot-player hidden" aria-label="Advertisement">
-        <span class="ad-label">Ad</span>
-        <div class="ad-slot-inner" id="player-banner-ad-inner">
-          <span class="ad-placeholder-text">Player Ad Slot — Configure AdSense in <code>config.js</code></span>
-        </div>
+      <!-- Description -->
+      <div class="modal-section">
+        <h3>About this app</h3>
+        <p id="modal-desc" class="modal-desc"></p>
       </div>
 
-      <div class="player-details">
-        <div class="player-info-col">
-          <div class="player-actions-bar">
-            <button type="button" class="btn btn-secondary btn-sm" id="player-like-btn">
-              <span id="player-like-icon">♡</span>
-              <span id="player-like-label">Like</span>
-              (<span id="player-like-count">0</span>)
-            </button>
-            <span class="meta-chip" id="player-plays-chip">0 plays</span>
-            <span class="meta-chip" id="player-date-chip">Today</span>
-            <div class="owner-actions hidden" id="player-owner-actions">
-              <button type="button" class="btn btn-ghost btn-sm" id="player-edit-btn">Edit</button>
-              <button type="button" class="btn btn-danger-ghost btn-sm" id="player-delete-btn">Delete</button>
-            </div>
-          </div>
-
-          <div class="reactions-row" id="player-reactions">
-            <button type="button" class="reaction-pill" data-react="hooked">🔥 Hooked <span>0</span></button>
-            <button type="button" class="reaction-pill" data-react="clever">🧠 Clever <span>0</span></button>
-            <button type="button" class="reaction-pill" data-react="gorgeous">✨ Gorgeous <span>0</span></button>
-            <button type="button" class="reaction-pill" data-react="audio">🎧 Great Audio <span>0</span></button>
-          </div>
-
-          <h3>About this game</h3>
-          <p id="player-desc" class="muted" style="white-space:pre-line"></p>
-
-          <div id="player-screenshots-section" class="player-screenshots hidden">
-            <strong>Screenshots</strong>
-            <div id="player-screenshots-grid" class="player-screenshots-grid"></div>
-          </div>
-
-          <div class="controls-box">
-            <strong>Controls &amp; Tips</strong>
-            <p id="player-controls-text" class="muted">Use keyboard or mouse inside the game window.</p>
-          </div>
-
-          <div id="player-tags" class="tags-row"></div>
-        </div>
-
-        <div class="player-comments-col">
-          <h3>Comments (<span id="comments-count">0</span>)</h3>
-          <form id="comment-form" class="comment-form">
-            <input type="text" id="comment-input" placeholder="Write a comment about this game..." maxlength="280" required />
-            <button type="submit" class="btn btn-primary btn-sm">Post</button>
-          </form>
-          <div id="comments-list" class="comments-list"></div>
-        </div>
-      </div>
-
-      <div class="upnext-section" id="player-upnext-section">
-        <h3>Up Next</h3>
-        <div class="upnext-strip" id="player-upnext-strip"></div>
+      <!-- Changelog -->
+      <div id="modal-changelog-wrap" class="modal-section hidden">
+        <h3>What's New</h3>
+        <p id="modal-changelog" class="modal-desc"></p>
       </div>
     </div>
   </div>
 
-  <!-- 4-STEP GAME SUBMISSION WIZARD MODAL -->
-  <div id="upload-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
-    <div class="modal-backdrop" data-close="upload-modal"></div>
-    <div class="wizard-shell">
-      <div class="wizard-header">
-        <div>
-          <h2 id="upload-modal-title">Submit a Game</h2>
-          <p class="muted" id="wizard-autosave-status">Draft auto-save enabled</p>
-        </div>
-        <button type="button" class="icon-close-btn" id="upload-close-btn" aria-label="Close submission wizard">✕</button>
-      </div>
-
-      <!-- Stepper -->
-      <div class="wizard-stepper" role="tablist" aria-label="Submission steps">
-        <button type="button" class="wiz-step active" data-wiz-step="1"><span class="wiz-num">1</span><span class="wiz-lbl">Upload / Build</span></button>
-        <button type="button" class="wiz-step" data-wiz-step="2"><span class="wiz-num">2</span><span class="wiz-lbl">QA Preview</span></button>
-        <button type="button" class="wiz-step" data-wiz-step="3"><span class="wiz-num">3</span><span class="wiz-lbl">Details &amp; Assets</span></button>
-        <button type="button" class="wiz-step" data-wiz-step="4"><span class="wiz-num">4</span><span class="wiz-lbl">Submit &amp; Manage</span></button>
-      </div>
-
-      <form id="upload-form" class="wizard-body" novalidate>
-        <input type="hidden" id="edit-game-id" value="" />
-
-        <!-- STEP 1: UPLOAD / BUILD -->
-        <section class="wiz-panel" data-wiz-panel="1">
-          <div class="form-grid">
-            <div class="form-group">
-              <div class="label-row">
-                <label for="game-title-input">Game Name *</label>
-                <span class="word-counter muted" id="title-char-counter">0 / 35 chars</span>
-              </div>
-              <input type="text" id="game-title-input" placeholder="e.g. Solar Kite" maxlength="35" required />
-            </div>
-
-            <div class="form-group">
-              <label for="game-engine-input">Game Engine *</label>
-              <select id="game-engine-input" required>
-                <option value="HTML5">HTML5</option>
-                <option value="Unity WebGL">Unity WebGL</option>
-                <option value="Godot">Godot</option>
-                <option value="Construct">Construct</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="game-slug-input">Game ID (Auto-generated)</label>
-            <div class="copy-input-row">
-              <input type="text" id="game-slug-input" readonly />
-              <button type="button" class="btn btn-secondary btn-sm" id="copy-slug-btn">Copy</button>
-            </div>
-          </div>
-
-          <div class="source-switch source-switch-3" id="source-switch">
-            <button type="button" class="source-tab active" data-source="file">Single HTML / ZIP</button>
-            <button type="button" class="source-tab" data-source="folder">Multi-File / Folder</button>
-            <button type="button" class="source-tab" data-source="url">External URL</button>
-          </div>
-
-          <div id="source-file-panel" class="form-group">
-            <label class="dropzone" for="game-file-input" id="game-dropzone">
-              <input type="file" id="game-file-input" accept=".html,.htm,.zip,text/html,application/zip" />
-              <div class="dropzone-content">
-                <span class="dropzone-icon">⬆</span>
-                <strong id="game-file-label">Click or drag &amp; drop .html or .zip build</strong>
-                <span class="muted">ZIP archives extract securely with <code>index.html</code> at root (max 50 MB).</span>
-              </div>
-            </label>
-          </div>
-
-          <div id="source-folder-panel" class="form-group hidden">
-            <div class="folder-btn-row">
-              <label class="btn btn-secondary" for="game-folder-input">Select Build Folder</label>
-              <input type="file" id="game-folder-input" webkitdirectory directory multiple class="hidden" />
-              <label class="btn btn-ghost" for="game-multi-input">Or Pick Multiple Files</label>
-              <input type="file" id="game-multi-input" multiple class="hidden" />
-            </div>
-            <span class="field-hint" id="folder-file-label">Include <code>index.html</code>, CSS, JS, images, and audio files.</span>
-          </div>
-
-          <div id="source-url-panel" class="form-group hidden">
-            <label for="game-url-input">Game Embed URL</label>
-            <input type="url" id="game-url-input" placeholder="https://example.com/my-game/index.html" />
-            <span class="field-hint">HTTPS URL that allows iframe embedding.</span>
-          </div>
-
-          <div class="build-summary-bar hidden" id="build-summary-bar">
-            <span id="build-summary-status" class="status-badge published">Ready</span>
-            <span id="build-summary-info" class="muted">0 files • 0 KB</span>
-          </div>
-
-          <div class="form-group">
-            <label>Progress Save Method</label>
-            <div class="radio-chips">
-              <label class="radio-chip"><input type="radio" name="progress-save" value="None" checked /><span>None</span></label>
-              <label class="radio-chip"><input type="radio" name="progress-save" value="SDK Data Module" /><span>SDK Data Module</span></label>
-              <label class="radio-chip"><input type="radio" name="progress-save" value="Backend Account" /><span>Backend Account</span></label>
-              <label class="radio-chip"><input type="radio" name="progress-save" value="LocalStorage" /><span>LocalStorage</span></label>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Features</label>
-            <div class="toggle-grid">
-              <label class="toggle-item"><input type="checkbox" id="feat-mobile" checked /><span>Supports Mobile Devices</span></label>
-              <label class="toggle-item"><input type="checkbox" id="feat-multiplayer" /><span>Online Multiplayer</span></label>
-              <label class="toggle-item"><input type="checkbox" id="feat-mute" checked /><span>SDK Audio Mute</span></label>
-              <label class="toggle-item"><input type="checkbox" id="feat-distribute" checked /><span>Allow Distribution</span></label>
-            </div>
-          </div>
-
-          <div class="form-grid-3">
-            <div class="form-group">
-              <label for="game-orientation-input">Orientation</label>
-              <select id="game-orientation-input">
-                <option value="Landscape">Landscape</option>
-                <option value="Portrait">Portrait</option>
-                <option value="Both">Both</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="game-width-input">Viewport Width (px)</label>
-              <input type="number" id="game-width-input" value="1280" min="320" max="3840" />
-            </div>
-            <div class="form-group">
-              <label for="game-height-input">Viewport Height (px)</label>
-              <input type="number" id="game-height-input" value="720" min="240" max="2160" />
-            </div>
-          </div>
-        </section>
-
-        <!-- STEP 2: QA PREVIEW & LIVE PLAYER -->
-        <section class="wiz-panel hidden" data-wiz-panel="2">
-          <div class="qa-toolbar">
-            <div class="qa-stats">
-              <span class="status-badge" id="qa-load-badge">Not Tested</span>
-              <span class="meta-chip" id="qa-size-chip">0 KB</span>
-              <span class="meta-chip" id="qa-files-chip">0 files</span>
-            </div>
-            <div class="qa-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="qa-restart-btn">↻ Restart</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="qa-fullscreen-btn">⛶ Fullscreen</button>
-            </div>
-          </div>
-
-          <div class="qa-toggles">
-            <label class="toggle-item"><input type="checkbox" id="qa-toggle-sdk" /><span>SDK Debug</span></label>
-            <label class="toggle-item"><input type="checkbox" id="qa-toggle-mute" /><span>Mute Audio Test</span></label>
-            <label class="toggle-item"><input type="checkbox" id="qa-toggle-mobile" /><span>Simulate Mobile Viewport</span></label>
-          </div>
-
-          <div class="qa-stage-outer" id="qa-stage-outer">
-            <div class="qa-stage-inner" id="qa-stage-inner">
-              <iframe
-                id="qa-iframe"
-                title="QA Game Preview"
-                sandbox="allow-scripts allow-pointer-lock"
-                allow="fullscreen; gamepad"
-              ></iframe>
-            </div>
-          </div>
-
-          <div class="qa-logs-card">
-            <div class="qa-log-tabs">
-              <button type="button" class="qa-log-tab active" data-qa-tab="console">Console / Runtime Log (<span id="qa-console-count">0</span>)</button>
-              <button type="button" class="qa-log-tab" data-qa-tab="warnings">Warnings (<span id="qa-warn-count">0</span>)</button>
-            </div>
-            <div id="qa-console-pane" class="qa-log-pane"></div>
-            <div id="qa-warnings-pane" class="qa-log-pane hidden"></div>
-          </div>
-        </section>
-
-        <!-- STEP 3: DETAILS & ASSETS -->
-        <section class="wiz-panel hidden" data-wiz-panel="3">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="game-category-input">Category / Main Tag *</label>
-              <select id="game-category-input" required>
-                <option value="Arcade">Arcade</option>
-                <option value="Action">Action</option>
-                <option value="Puzzle">Puzzle</option>
-                <option value="Racing">Racing</option>
-                <option value="Strategy">Strategy</option>
-                <option value="Sports">Sports</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="game-tags-input">Extra Tags (comma separated, max 10)</label>
-              <input type="text" id="game-tags-input" placeholder="retro, fast, high-score, indie" maxlength="160" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <div class="label-row">
-              <label for="game-short-desc-input">Short Description *</label>
-              <span class="word-counter muted" id="short-desc-counter">0 / 120 chars</span>
-            </div>
-            <input type="text" id="game-short-desc-input" placeholder="One catchy line describing your game..." maxlength="120" required />
-          </div>
-
-          <div class="form-group">
-            <div class="label-row">
-              <label for="game-desc-input">Full Description * (100–1000 chars)</label>
-              <span class="word-counter muted" id="desc-word-counter">0 / 1000 chars</span>
-            </div>
-            <textarea id="game-desc-input" rows="4" placeholder="Describe gameplay, objectives, power-ups, and why players will love it (min 100 chars)..." maxlength="1000" required></textarea>
-          </div>
-
-          <div class="form-group">
-            <div class="label-row">
-              <label for="game-controls-input">How to Play / Controls (Desktop + Mobile)</label>
-              <span class="word-counter muted" id="controls-char-counter">0 / 500 chars</span>
-            </div>
-            <textarea id="game-controls-input" rows="2" placeholder="Desktop: Arrow keys / WASD to move, Space to jump. Mobile: Tap or swipe." maxlength="500"></textarea>
-          </div>
-
-          <div class="form-group">
-            <label>Cover Art &amp; Icon * (JPG / PNG, max 3 MB each)</label>
-            <div class="assets-upload-grid">
-              <div class="ss-slot">
-                <div class="ss-preview ss-ratio-16x9" id="thumb-preview"><span>16:9</span></div>
-                <div class="ss-meta">
-                  <strong>Landscape Cover *</strong>
-                  <small class="muted" id="thumb-dim-info">16:9 (e.g. 1360×850)</small>
-                  <input type="file" id="game-thumb-input" accept="image/png,image/jpeg" />
-                  <button type="button" class="link-btn hidden" id="clear-thumb-btn">Remove</button>
-                </div>
-              </div>
-
-              <div class="ss-slot">
-                <div class="ss-preview ss-ratio-1x1" id="icon-preview"><span>1:1</span></div>
-                <div class="ss-meta">
-                  <strong>Square Icon *</strong>
-                  <small class="muted" id="icon-dim-info">256×256 or 512×512</small>
-                  <input type="file" id="game-icon-input" accept="image/png,image/jpeg" />
-                  <button type="button" class="link-btn hidden" id="clear-icon-btn">Remove</button>
-                </div>
-              </div>
-
-              <div class="ss-slot">
-                <div class="ss-preview ss-ratio-2x3" id="portrait-preview"><span>2:3</span></div>
-                <div class="ss-meta">
-                  <strong>Portrait Cover *</strong>
-                  <small class="muted" id="portrait-dim-info">2:3 (e.g. 600×900)</small>
-                  <input type="file" id="game-portrait-input" accept="image/png,image/jpeg" />
-                  <button type="button" class="link-btn hidden" id="clear-portrait-btn">Remove</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <div class="label-row">
-              <label>Gameplay Screenshots * (Upload 3–5 JPG/PNG images)</label>
-              <span class="word-counter muted" id="ss-count-label">0 / 5 uploaded</span>
-            </div>
-            <div class="screenshots-upload-grid-5" id="ss-slots-wrap">
-              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-0"><span>#1 *</span></div><div class="ss-meta"><input type="file" id="ss-input-0" accept="image/png,image/jpeg" data-ss-index="0" /><button type="button" class="link-btn hidden" id="ss-clear-0" data-ss-clear="0">Remove</button></div></div>
-              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-1"><span>#2 *</span></div><div class="ss-meta"><input type="file" id="ss-input-1" accept="image/png,image/jpeg" data-ss-index="1" /><button type="button" class="link-btn hidden" id="ss-clear-1" data-ss-clear="1">Remove</button></div></div>
-              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-2"><span>#3 *</span></div><div class="ss-meta"><input type="file" id="ss-input-2" accept="image/png,image/jpeg" data-ss-index="2" /><button type="button" class="link-btn hidden" id="ss-clear-2" data-ss-clear="2">Remove</button></div></div>
-              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-3"><span>#4</span></div><div class="ss-meta"><input type="file" id="ss-input-3" accept="image/png,image/jpeg" data-ss-index="3" /><button type="button" class="link-btn hidden" id="ss-clear-3" data-ss-clear="3">Remove</button></div></div>
-              <div class="ss-slot"><div class="ss-preview ss-ratio-16x9" id="ss-preview-4"><span>#5</span></div><div class="ss-meta"><input type="file" id="ss-input-4" accept="image/png,image/jpeg" data-ss-index="4" /><button type="button" class="link-btn hidden" id="ss-clear-4" data-ss-clear="4">Remove</button></div></div>
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="game-video-input">Video Trailer URL (optional)</label>
-              <input type="url" id="game-video-input" placeholder="https://youtube.com/watch?v=..." />
-            </div>
-            <div class="form-group">
-              <label for="game-release-notes-input">Release Notes (optional)</label>
-              <input type="text" id="game-release-notes-input" placeholder="v1.0 — Initial launch" maxlength="200" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>AI-Generated Content Disclosure (optional)</label>
-            <div class="toggle-grid">
-              <label class="toggle-item"><input type="checkbox" id="ai-graphics" /><span>Graphics</span></label>
-              <label class="toggle-item"><input type="checkbox" id="ai-code" /><span>Code</span></label>
-              <label class="toggle-item"><input type="checkbox" id="ai-sounds" /><span>Sounds</span></label>
-              <label class="toggle-item"><input type="checkbox" id="ai-text" /><span>Text &amp; Dialog</span></label>
-            </div>
-            <input type="text" id="ai-note-input" style="margin-top:8px" placeholder="Optional disclosure note..." maxlength="200" />
-          </div>
-        </section>
-
-        <!-- STEP 4: SUBMIT & MANAGE -->
-        <section class="wiz-panel hidden" data-wiz-panel="4">
-          <div class="checklist-card">
-            <h3>Pre-Submit Validation Checklist</h3>
-            <ul id="wiz-checklist" class="wiz-checklist"></ul>
-          </div>
-
-          <div class="form-group" style="margin-top:16px">
-            <label>Visibility / Status</label>
-            <div class="radio-chips">
-              <label class="radio-chip"><input type="radio" name="game-visibility" value="Draft" /><span>Draft</span></label>
-              <label class="radio-chip"><input type="radio" name="game-visibility" value="Unlisted" /><span>Unlisted</span></label>
-              <label class="radio-chip"><input type="radio" name="game-visibility" value="Pending Review" checked /><span>Pending Review</span></label>
-              <label class="radio-chip"><input type="radio" name="game-visibility" value="Published" /><span>Public</span></label>
-            </div>
-          </div>
-        </section>
-
-        <p id="upload-error" class="form-error hidden"></p>
-
-        <div class="wizard-footer">
-          <button type="button" class="btn btn-ghost" id="wiz-prev-btn">← Back</button>
-          <div class="wizard-footer-right">
-            <button type="button" class="btn btn-secondary" id="wiz-save-draft-btn">Save Draft</button>
-            <button type="button" class="btn btn-primary" id="wiz-next-btn">Next →</button>
-            <button type="submit" class="btn btn-primary hidden" id="upload-submit-btn">Submit for Review</button>
-          </div>
-        </div>
-      </form>
-    </div>
+  <!-- Lightbox for screenshots -->
+  <div id="lightbox" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="lightbox-bg"></div>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="Screenshot preview" />
   </div>
 
-  <!-- COMMAND PALETTE (Cmd+K) -->
-  <div id="cmdk-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Quick search">
-    <div class="modal-backdrop" data-close="cmdk-modal"></div>
-    <div class="cmdk-card">
-      <div class="cmdk-input-wrap">
-        <span>🔍</span>
-        <input type="text" id="cmdk-input" placeholder="Search games, categories, or jump to Studio..." autocomplete="off" />
-        <button type="button" class="icon-close-btn" id="cmdk-close-btn" aria-label="Close search">✕</button>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Zorqade App Store</strong>
+        <span class="muted"> • Direct downloads powered by GitHub Releases</span>
       </div>
-      <div class="cmdk-list" id="cmdk-list"></div>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact</a>
+        <a href="admin.html">Admin</a>
+      </div>
     </div>
-  </div>
+  </footer>
 
-  <!-- ARCADE PASSPORT MODAL -->
-  <div id="passport-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Arcade Passport">
-    <div class="modal-backdrop" data-close="passport-modal"></div>
-    <div class="passport-card">
-      <div class="wizard-header">
-        <div>
-          <span class="hero-badge" style="margin-bottom:6px">Arcade Passport</span>
-          <h2 id="passport-title" style="margin:0">Player Level 1</h2>
-          <p class="muted" id="passport-xp-label">0 / 100 XP to next level</p>
-        </div>
-        <button type="button" class="icon-close-btn" id="passport-close-btn" aria-label="Close passport">✕</button>
-      </div>
-      <div class="passport-xp-bar"><div class="passport-xp-fill" id="passport-xp-fill" style="width:0%"></div></div>
-      <div style="display:flex;gap:14px;font-size:0.84rem;margin:10px 0 16px" class="muted">
-        <span>🔥 Streak: <strong id="passport-streak" style="color:var(--text)">1 day</strong></span>
-        <span>🎮 Played: <strong id="passport-played-count" style="color:var(--text)">0</strong></span>
-        <span>♥ Saved: <strong id="passport-saved-count" style="color:var(--text)">0</strong></span>
-      </div>
-      <h3 style="margin:0 0 8px;font-family:var(--font-display);font-size:0.98rem">Badges</h3>
-      <div class="passport-badges" id="passport-badges"></div>
-      <h3 style="margin:14px 0 8px;font-family:var(--font-display);font-size:0.98rem">Recently Played</h3>
-      <div id="passport-recent" style="display:grid;gap:6px"></div>
-    </div>
-  </div>
+  <div id="toast-container" class="toast-container"></div>
 
-  <!-- MOBILE BOTTOM TAB BAR -->
-  <nav class="mobile-bottom-bar" aria-label="Mobile quick navigation">
-    <button type="button" class="mb-btn active" data-mb-view="discover"><span>🎮</span>Discover</button>
-    <button type="button" class="mb-btn" data-mb-view="favorites"><span>♥</span>Saved</button>
-    <button type="button" class="mb-btn" id="mb-surprise-btn"><span>✦</span>Surprise</button>
-    <button type="button" class="mb-btn" id="mb-passport-btn"><span>🪪</span>Passport</button>
-    <a href="developer.html" class="mb-btn" style="text-decoration:none"><span>⚡</span>Studio</a>
-  </nav>
-
-  <!-- TOAST CONTAINER -->
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script src="games-data.js"></script>
-  <script src="submission-wizard.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

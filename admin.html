@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Zorqade App Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Zorqade</span>
+        <span class="brand-pill">Admin</span>
+      </a>
+
+      <div class="topbar-actions">
+        <span id="admin-repo-badge" class="no-login-badge hidden"></span>
+        <a href="index.html" class="btn btn-ghost btn-sm">← View Store</a>
+        <button type="button" id="logout-btn" class="btn btn-danger btn-sm hidden">Disconnect</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- CONNECT GITHUB VIEW -->
+    <section id="login-view" class="login-card">
+      <div class="intro-kicker">GitHub Admin • Zero Database</div>
+      <h1>Connect your GitHub repo</h1>
+      <p class="muted">Enter a GitHub Token for <strong id="repo-hint">tejasdhakate/Zorqade</strong>. It stays only in your browser and lets you publish apps directly to <code>apps.json</code>.</p>
+
+      <form id="token-login-form" class="admin-form-stack">
+        <div class="field">
+          <label for="gh-token">GitHub Personal Access Token</label>
+          <input type="password" id="gh-token" class="input" placeholder="github_pat_... or ghp_..." autocomplete="off" required />
+        </div>
+        <button type="submit" id="connect-btn" class="btn btn-primary btn-lg full-w">Connect &amp; Open Admin</button>
+      </form>
+
+      <p id="login-error" class="form-error hidden"></p>
+
+      <div class="helper-box" style="text-align:left;margin-top:20px;margin-bottom:0">
+        <strong>Token kaise banayein (1 minute, 1-time):</strong>
+        <ol>
+          <li>GitHub → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.</li>
+          <li><strong>Repository access</strong>: Only select repositories → <code>tejasdhakate/Zorqade</code>.</li>
+          <li><strong>Permissions</strong> → Repository permissions → <strong>Contents</strong> → <strong>Read and write</strong>.</li>
+          <li>Generate karke token copy karein aur upar paste karein.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="dashboard-view" class="hidden">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span class="kpi-lbl">Total Apps</span>
+          <span class="kpi-val tabular" id="kpi-total">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-lbl">Published</span>
+          <span class="kpi-val tabular" id="kpi-live">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-lbl">Featured</span>
+          <span class="kpi-val tabular" id="kpi-featured">0</span>
+        </div>
+      </div>
+
+      <!-- How to get GitHub Release link (quick helper) -->
+      <div class="helper-box">
+        <strong>App file upload kaise karein (free, up to 2 GB per file):</strong>
+        <ol>
+          <li>GitHub repo → <strong>Releases</strong> → <strong>Create a new release</strong>.</li>
+          <li>Apni <code>.apk</code>, <code>.exe</code>, ya <code>.zip</code> file drag-drop karke <strong>Publish release</strong> dabao.</li>
+          <li>Uploaded file par right-click → <strong>Copy link address</strong> aur neeche <strong>GitHub Releases Download URL</strong> mein paste karo.</li>
+        </ol>
+      </div>
+
+      <!-- Add / Edit Form -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2 id="form-heading">Add New App</h2>
+          <button type="button" id="reset-form-btn" class="btn btn-ghost btn-sm hidden">Cancel Edit</button>
+        </div>
+
+        <form id="app-form" class="app-form">
+          <input type="hidden" id="edit-id" value="" />
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="f-name">App Name *</label>
+              <input type="text" id="f-name" class="input" placeholder="e.g. Zorqade Notes" required />
+            </div>
+            <div class="field">
+              <label for="f-dev">Developer / Publisher</label>
+              <input type="text" id="f-dev" class="input" placeholder="Tejas Dhakate" value="Tejas Dhakate" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-tagline">Short Tagline *</label>
+            <input type="text" id="f-tagline" class="input" maxlength="140" placeholder="One-line summary shown on the app card" required />
+          </div>
+
+          <div class="form-grid-4">
+            <div class="field">
+              <label for="f-platform">Platform *</label>
+              <select id="f-platform" class="input">
+                <option value="Android">Android</option>
+                <option value="Windows">Windows</option>
+                <option value="macOS">macOS</option>
+                <option value="Linux">Linux</option>
+                <option value="Web">Web</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-category">Category *</label>
+              <select id="f-category" class="input">
+                <option value="Tools">Tools</option>
+                <option value="Productivity">Productivity</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Media">Media</option>
+                <option value="Education">Education</option>
+                <option value="Social">Social</option>
+                <option value="Games">Games</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-version">Version *</label>
+              <input type="text" id="f-version" class="input" placeholder="1.0.0" value="1.0.0" required />
+            </div>
+            <div class="field">
+              <label for="f-size">File Size</label>
+              <input type="text" id="f-size" class="input" placeholder="e.g. 24 MB" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-download-url">GitHub Releases Download URL *</label>
+            <input type="url" id="f-download-url" class="input" placeholder="https://github.com/tejasdhakate/Zorqade/releases/download/v1.0/app.apk" required />
+          </div>
+
+          <!-- Icon -->
+          <div class="field">
+            <label for="f-icon-url">App Icon (paste URL or upload directly to GitHub)</label>
+            <div class="upload-row">
+              <input type="url" id="f-icon-url" class="input flex-1" placeholder="https://... or click Upload Icon" />
+              <label class="btn btn-secondary btn-sm file-btn">
+                Upload Icon
+                <input type="file" id="f-icon-file" accept="image/png,image/jpeg,image/webp" hidden />
+              </label>
+            </div>
+          </div>
+
+          <!-- Screenshots -->
+          <div class="field">
+            <label for="f-shots">Screenshots (one URL per line, or upload to GitHub)</label>
+            <textarea id="f-shots" class="input textarea" rows="2" placeholder="https://...&#10;https://..."></textarea>
+            <div class="upload-row" style="margin-top:6px">
+              <label class="btn btn-secondary btn-sm file-btn">
+                Upload Screenshot(s)
+                <input type="file" id="f-shots-file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+              </label>
+              <span id="upload-status" class="muted" style="font-size:0.8rem"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-desc">Full Description</label>
+            <textarea id="f-desc" class="input textarea" rows="4" placeholder="Features, requirements, install instructions..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="f-changelog">What's New / Changelog (optional)</label>
+            <textarea id="f-changelog" class="input textarea" rows="2" placeholder="Initial release v1.0.0"></textarea>
+          </div>
+
+          <div class="toggle-row">
+            <label class="check-label">
+              <input type="checkbox" id="f-published" checked />
+              <span>Published (visible on store)</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="f-featured" />
+              <span>Featured in Hero banner</span>
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <p id="form-error" class="form-error hidden"></p>
+            <button type="submit" id="save-btn" class="btn btn-primary btn-lg">Publish App</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Apps Management Table -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Manage Apps</h2>
+          <span id="table-count" class="muted tabular">0 apps</span>
+        </div>
+        <p class="muted" style="font-size:0.8rem;margin:-10px 0 14px">Every save commits directly to GitHub — Vercel auto-updates the live site in ~20 seconds.</p>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>App</th>
+                <th>Platform</th>
+                <th>Version</th>
+                <th>Status</th>
+                <th>Size</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="apps-tbody">
+              <tr><td colspan="6" class="muted" style="text-align:center;padding:24px">No apps yet. Add your first app above!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
