@@ -1,5 +1,26 @@
 [
   {
+    "id": "dynamic-notch-wk59",
+    "name": "Dynamic Notch",
+    "developer_name": "Tejas Dhakate",
+    "tagline": "Dynamic Island & Notch desktop overlay with live activities, lyrics, timer, and system HUDs",
+    "platform": "Windows",
+    "category": "Tools",
+    "version": "1.0.0",
+    "file_size": "20kb",
+    "download_url": "https://github.com/tejasdhakate/Dynamic-Notch/releases/tag/v1.0.0",
+    "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798302085117_fxiel.jpg",
+    "screenshots": [
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798302092437_ykno5.jpg"
+    ],
+    "description": "Dynamic Notch brings an interactive Dynamic Island & Notch desktop overlay to Windows 10/11 (with macOS SwiftUI source also available in the repo).\n\nFeatures:\n- Dual Surface Modes: Floating Dynamic Island pill or top-edge hardware notch\n- Spring Physics & Gestures: Smooth morphing, drag to expand, swipe to switch or collapse\n- Live Activities: Now Playing with visualizer & synchronized lyrics, Timer/Stopwatch, System Telemetry (CPU/RAM/Network/Battery), Quick Share hub, and Ambient Zen soundscapes\n- Temporary HUD Alerts: Volume, Brightness, Fast Charging, AirPods battery, Wi-Fi, and Caps Lock\n- Customization: Multiple glassmorphism themes, geometry sliders, and physics presets\n\nRequirements:\n- Windows 10/11 (64-bit)\n- .NET Framework 4.x (pre-installed on Windows)\n\nInstall & Run:\n1. Download DynamicNotch.exe.\n2. Run it directly. If Windows SmartScreen appears, click \"More info\" -> \"Run anyway\".",
+    "changelog": "Initial release v1.0.0: Native transparent Windows overlay (DynamicNotch.exe), web/Electron version, and macOS source.",
+    "is_published": true,
+    "featured": true,
+    "created_at": "2026-12-26T16:22:08.198Z",
+    "updated_at": "2026-12-26T16:22:08.198Z"
+  },
+  {
     "id": "diet-plan-app-g7gw",
     "name": "Diet Plan App",
     "developer_name": "Tejas Dhakate",
