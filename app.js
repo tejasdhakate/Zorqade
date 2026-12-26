@@ -13,6 +13,9 @@
 
   const state = {
     apps: [],
+    heroApps: [],
+    heroIndex: 0,
+    heroTimer: null,
     platform: "All",
     category: "All",
     sort: "newest",
@@ -76,12 +79,45 @@
     return list;
   }
 
+  function goToHeroSlide(index) {
+    const count = state.heroApps.length;
+    if (!count) return;
+    state.heroIndex = ((index % count) + count) % count;
+    const track = $("hero-track");
+    if (track) track.style.transform = `translateX(-${state.heroIndex * 100}%)`;
+    document.querySelectorAll("#hero-dots .hero-dot").forEach((dot, i) => {
+      dot.classList.toggle("active", i === state.heroIndex);
+    });
+  }
+
+  function stopHeroAutoScroll() {
+    if (state.heroTimer) {
+      clearInterval(state.heroTimer);
+      state.heroTimer = null;
+    }
+  }
+
+  function startHeroAutoScroll() {
+    stopHeroAutoScroll();
+    if (state.heroApps.length <= 1) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    state.heroTimer = setInterval(() => {
+      if (!document.hidden && $("app-modal").classList.contains("hidden")) {
+        goToHeroSlide(state.heroIndex + 1);
+      }
+    }, 4500);
+  }
+
   function renderHero() {
     const published = state.apps.filter((a) => a.is_published !== false);
-    const featured = published.find((a) => a.featured);
+    const featuredList = published.filter((a) => a.featured);
+    const slides = featuredList.length ? featuredList : published.slice(0, 5);
+    state.heroApps = slides;
+    state.heroIndex = 0;
     $("stat-total-apps").textContent = published.length;
 
-    if (!featured) {
+    if (!slides.length) {
+      stopHeroAutoScroll();
       $("hero-section").classList.add("hidden");
       $("store-intro").classList.remove("hidden");
       return;
@@ -89,17 +125,60 @@
 
     $("store-intro").classList.add("hidden");
     $("hero-section").classList.remove("hidden");
-    $("hero-icon").innerHTML = iconMarkup(featured);
-    $("hero-platform").textContent = featured.platform;
-    $("hero-version").textContent = `v${featured.version || "1.0.0"}`;
-    $("hero-title").textContent = featured.name;
-    $("hero-tagline").textContent = featured.tagline || (featured.description || "").slice(0, 140);
-    $("hero-dev").textContent = `by ${featured.developer_name || "Zorqade"}`;
-    $("hero-size").textContent = featured.file_size || "Direct file";
-    $("hero-updated").textContent = fmtDate(featured.updated_at || featured.created_at);
 
-    $("hero-download-btn").onclick = () => triggerDownload(featured);
-    $("hero-details-btn").onclick = () => openModal(featured.id);
+    const track = $("hero-track");
+    track.innerHTML = slides
+      .map(
+        (app) => `
+      <div class="hero-slide">
+        <div class="hero-body">
+          <div class="hero-icon-wrap">${iconMarkup(app)}</div>
+          <div class="hero-copy">
+            <div class="hero-badges">
+              <span class="badge badge-amber">${app.featured ? "Featured" : "Latest"}</span>
+              <span class="badge badge-jade">${esc(app.platform)}</span>
+              <span class="badge badge-muted">v${esc(app.version || "1.0.0")}</span>
+            </div>
+            <h1>${esc(app.name)}</h1>
+            <p>${esc(app.tagline || (app.description || "").slice(0, 140))}</p>
+            <div class="hero-meta">
+              <span>by ${esc(app.developer_name || "Zorqade")}</span>
+              <span>•</span>
+              <span class="tabular">${esc(app.file_size || "Direct file")}</span>
+              <span>•</span>
+              <span>${esc(fmtDate(app.updated_at || app.created_at))}</span>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-lg" data-hero-download="${esc(app.id)}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download Now
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" data-hero-details="${esc(app.id)}">View Details</button>
+            </div>
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    const showControls = slides.length > 1;
+    $("hero-prev").classList.toggle("hidden", !showControls);
+    $("hero-next").classList.toggle("hidden", !showControls);
+    $("hero-dots").innerHTML = showControls
+      ? slides
+          .map(
+            (app, i) =>
+              `<button type="button" class="hero-dot${i === 0 ? " active" : ""}" data-hero-dot="${i}" aria-label="View ${esc(app.name)}"></button>`
+          )
+          .join("")
+      : "";
+
+    goToHeroSlide(0);
+    startHeroAutoScroll();
   }
 
   function renderGrid() {
@@ -305,6 +384,57 @@
 
     $("lightbox-bg").addEventListener("click", () => $("lightbox").classList.add("hidden"));
     $("lightbox-img").addEventListener("click", () => $("lightbox").classList.add("hidden"));
+
+    // Hero carousel controls
+    $("hero-prev").addEventListener("click", () => {
+      goToHeroSlide(state.heroIndex - 1);
+      startHeroAutoScroll();
+    });
+    $("hero-next").addEventListener("click", () => {
+      goToHeroSlide(state.heroIndex + 1);
+      startHeroAutoScroll();
+    });
+    $("hero-dots").addEventListener("click", (e) => {
+      const dot = e.target.closest("[data-hero-dot]");
+      if (!dot) return;
+      goToHeroSlide(Number(dot.dataset.heroDot));
+      startHeroAutoScroll();
+    });
+    $("hero-track").addEventListener("click", (e) => {
+      const dlBtn = e.target.closest("[data-hero-download]");
+      if (dlBtn) {
+        const app = state.apps.find((a) => a.id === dlBtn.dataset.heroDownload);
+        if (app) triggerDownload(app);
+        return;
+      }
+      const detBtn = e.target.closest("[data-hero-details]");
+      if (detBtn) openModal(detBtn.dataset.heroDetails);
+    });
+
+    const heroSection = $("hero-section");
+    heroSection.addEventListener("mouseenter", stopHeroAutoScroll);
+    heroSection.addEventListener("mouseleave", startHeroAutoScroll);
+
+    // Touch swipe support on mobile
+    let touchStartX = 0;
+    heroSection.addEventListener(
+      "touchstart",
+      (e) => {
+        touchStartX = e.changedTouches[0]?.screenX || 0;
+      },
+      { passive: true }
+    );
+    heroSection.addEventListener(
+      "touchend",
+      (e) => {
+        const dx = (e.changedTouches[0]?.screenX || 0) - touchStartX;
+        if (Math.abs(dx) > 45 && state.heroApps.length > 1) {
+          goToHeroSlide(state.heroIndex + (dx < 0 ? 1 : -1));
+          startHeroAutoScroll();
+        }
+      },
+      { passive: true }
+    );
   }
 
   bindEvents();

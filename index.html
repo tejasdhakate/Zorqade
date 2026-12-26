@@ -41,39 +41,15 @@
   </header>
 
   <main class="container main-content">
-    <!-- Featured Hero Section -->
-    <section id="hero-section" class="hero hidden" aria-label="Featured App">
+    <!-- Featured Hero Carousel -->
+    <section id="hero-section" class="hero hero-carousel hidden" aria-label="Featured Apps">
       <div class="hero-glow"></div>
-      <div class="hero-body">
-        <div class="hero-icon-wrap" id="hero-icon"></div>
-        <div class="hero-copy">
-          <div class="hero-badges">
-            <span class="badge badge-amber">Featured</span>
-            <span class="badge badge-jade" id="hero-platform">Android</span>
-            <span class="badge badge-muted" id="hero-version">v1.0.0</span>
-          </div>
-          <h1 id="hero-title">App Name</h1>
-          <p id="hero-tagline">Short description of the featured app.</p>
-          <div class="hero-meta">
-            <span id="hero-dev">by Zorqade</span>
-            <span>•</span>
-            <span id="hero-size" class="tabular">—</span>
-            <span>•</span>
-            <span id="hero-updated">Latest release</span>
-          </div>
-          <div class="hero-actions">
-            <button type="button" id="hero-download-btn" class="btn btn-primary btn-lg">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              Download Now
-            </button>
-            <button type="button" id="hero-details-btn" class="btn btn-secondary btn-lg">View Details</button>
-          </div>
-        </div>
+      <div class="hero-viewport" id="hero-viewport">
+        <div class="hero-track" id="hero-track"></div>
       </div>
+      <button type="button" class="hero-nav hero-prev" id="hero-prev" aria-label="Previous featured app">‹</button>
+      <button type="button" class="hero-nav hero-next" id="hero-next" aria-label="Next featured app">›</button>
+      <div class="hero-dots" id="hero-dots" aria-label="Featured app slides"></div>
     </section>
 
     <!-- Store Intro Banner (shown when no featured app is set yet) -->
