@@ -1,5 +1,30 @@
 [
   {
+    "id": "diet-plan-app-g7gw",
+    "name": "Diet Plan App",
+    "developer_name": "Tejas Dhakate",
+    "tagline": "Plan your daily meals, track nutrition, and hit your fitness goals.",
+    "platform": "Android",
+    "category": "Tools",
+    "version": "1.0.0",
+    "file_size": "17.5",
+    "download_url": "https://github.com/tejasdhakate/Diet_Plan_App/releases/tag/v1.0.0",
+    "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798260528743_63l1c.png",
+    "screenshots": [
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798260555304_1zwl2.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798260557447_0rh58.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798260559618_27abw.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798260561351_hxlsm.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798260563290_dr6wa.png"
+    ],
+    "description": "Diet Plan App helps you stay consistent with your health goals through simple, structured meal planning and a clean, distraction-free experience.\n\nKey Features:\n• Organized daily meal plans (Breakfast, Lunch, Dinner & Snacks)\n• Easy nutrition and calorie tracking at a glance\n• Clean, lightweight, and fast interface\n• Helps build healthy eating habits effortlessly\n• Simple navigation with zero clutter\n\nInstallation:\n1. Download the latest release file using the Download button above.\n2. Open the downloaded file to install Diet Plan App on your device.",
+    "changelog": "Initial release v1.0.0 — Daily diet plans, clean UI, and smooth performance.",
+    "is_published": true,
+    "featured": true,
+    "created_at": "2026-12-26T04:49:51.567Z",
+    "updated_at": "2026-12-26T04:49:51.567Z"
+  },
+  {
     "id": "scanpay-r8fb",
     "name": "Scanpay",
     "developer_name": "Tejas Dhakate",
