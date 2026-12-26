@@ -1,5 +1,26 @@
 [
   {
+    "id": "mnemonicgen-qy4m",
+    "name": "MnemonicGen",
+    "developer_name": "Tejas Dhakate",
+    "tagline": "Offline 24-word BIP39 mnemonic generator & AES-encrypted local vault",
+    "platform": "Windows",
+    "category": "Tools",
+    "version": "1.0.0",
+    "file_size": "0.43 MB",
+    "download_url": "https://github.com/tejasdhakate/MnemonicGen/releases/tag/v1.0.0",
+    "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798303626580_ac7ld.jpg",
+    "screenshots": [
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798303631719_kx6lh.jpg"
+    ],
+    "description": "MnemonicGen is an offline-first utility to generate 24-word BIP39 mnemonic recovery phrases and encrypt them locally using AES. Zero cloud, zero telemetry — your encrypted vault never leaves your computer.\n\nFeatures:\n- 24-Word BIP39 Mnemonic Generation using SecureRandom & bitcoinj\n- Local AES Encryption locked with your Master Password\n- Zero-Cloud Storage: saves locally as vault.enc\n- Unified CLI Launcher: Generate & Lock or Decrypt & Unlock from one simple menu\n- Packaged Windows Executable: built with Java 17, Maven Shade, and jpackage (includes bundled runtime)\n\nRequirements:\n- Windows 10/11 (64-bit)\n\nInstall & Run:\n1. Download and extract MnemonicGen-win-x64.zip.\n2. Run MnemonicGen.exe.\n3. Choose Option 1 to generate & encrypt a 24-word phrase, or Option 2 to decrypt vault.enc.",
+    "changelog": "Initial release v1.0.0: 24-word mnemonic generator, AES local encryption/decryption (vault.enc), unified CLI launcher, and packaged Windows EXE build.",
+    "is_published": true,
+    "featured": true,
+    "created_at": "2026-12-26T16:47:50.410Z",
+    "updated_at": "2026-12-26T16:47:50.410Z"
+  },
+  {
     "id": "ios-clock-macos-widgets-9evs",
     "name": "iOS Clock & macOS Widgets",
     "developer_name": "Tejas Dhakate",
