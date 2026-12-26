@@ -1,5 +1,26 @@
 [
   {
+    "id": "ios-clock-macos-widgets-9evs",
+    "name": "iOS Clock & macOS Widgets",
+    "developer_name": "Tejas Dhakate",
+    "tagline": "Liquid-glass iOS lockscreen clock & 6 macOS-style desktop widgets with live controls",
+    "platform": "Windows",
+    "category": "Tools",
+    "version": "1.0.0",
+    "file_size": "0.24 MB",
+    "download_url": "https://github.com/tejasdhakate/IOSClockWidget/releases/tag/v1.0.0",
+    "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798302996370_0i0bx.jpg",
+    "screenshots": [
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798303001161_7l10j.jpg"
+    ],
+    "description": "Bring an iOS-style layered liquid-glass clock and 6 macOS-style floating desktop widgets to Windows 10/11.\n\nIncluded Widgets:\n- iOS Lockscreen Clock: Layered liquid-glass clock with date, 12h/24h format, seconds, 6 fonts, gradients/glass tint & custom hex colors\n- Calendar: Month grid with prev/next navigation, today highlight, and Monday/Sunday start toggle\n- System & Battery Monitor: Live CPU %, RAM usage (GB), and battery/charging status with toggleable bars\n- Weather: Live weather via wttr.in with custom city, Celsius/Fahrenheit toggle, humidity & wind\n- World Clock: Multi-timezone clock list with preset cities and day offset badges\n- Notes & Reminders: Persistent checklist with add, complete, delete & clear completed\n- Focus / Pomodoro Timer: Configurable Focus & Break durations, progress bar, Start/Pause/Reset & completion chime\n\nCustomization & Controls:\n- Double-click the clock (or right-click any widget -> Customize...) to manage all widgets\n- Shared Backdrop Styles: Clear, Translucent, and Win32 Acrylic blur\n- Opacity, Accent Color, Always on Top, and Reset All Positions\n- All preferences & widget positions auto-save to settings.json\n\nRequirements:\n- Windows 10/11 (64-bit)\n- .NET 10 Desktop Runtime\n\nInstall & Run:\n1. Download IOSClockWidget.exe.\n2. Run it directly (if Windows SmartScreen appears, click \"More info\" -> \"Run anyway\").",
+    "changelog": "Initial release v1.0.0: iOS liquid-glass clock + Calendar, System & Battery, Weather, World Clock, Notes/Reminders, and Focus Timer widgets with full settings drawer.",
+    "is_published": true,
+    "featured": true,
+    "created_at": "2026-12-26T16:36:59.312Z",
+    "updated_at": "2026-12-26T16:36:59.312Z"
+  },
+  {
     "id": "dynamic-notch-wk59",
     "name": "Dynamic Notch",
     "developer_name": "Tejas Dhakate",
