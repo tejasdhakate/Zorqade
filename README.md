@@ -27,25 +27,6 @@
 - **App Downloads:** GitHub Releases
 - **Hosting & Auto-Deploy:** Vercel
 
-## Project Structure
-
-```text
-Zorqade/
-├── index.html       # Public App Store
-├── app.js           # Catalog, search/filter, hero carousel, and app detail modal
-├── styles.css       # Apple Modern light theme styles
-├── apps.json        # App catalog metadata (auto-updated by Admin Panel)
-├── config.js        # GitHub repository configuration
-├── admin.html       # Hidden Admin Panel (bookmark to access)
-├── admin.js         # GitHub API integration for publishing apps & uploading assets
-├── admin.css        # Admin Panel styles
-├── assets/          # App icons and screenshots uploaded via Admin Panel
-├── about.html       # About page
-├── privacy.html     # Privacy Policy
-├── terms.html       # Terms of Service
-└── contact.html     # Contact page
-```
-
 ## How to Publish a New App
 
 1. Upload your `.apk`, `.exe`, or `.zip` file as a **Release** in a **public** GitHub repository and copy the download link.
