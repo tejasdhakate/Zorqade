@@ -9,10 +9,14 @@
   const TOKEN_KEY = "zq_gh_token_v1";
 
   const state = {
-    token: localStorage.getItem(TOKEN_KEY) || "",
+    token: sessionStorage.getItem(TOKEN_KEY) || "",
     apps: [],
     appsSha: null,
   };
+  // Remove any legacy plaintext token persisted in localStorage
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {}
 
   const $ = (id) => document.getElementById(id);
   const esc = (s = "") =>
@@ -144,7 +148,7 @@
     if (repoInfo.permissions && repoInfo.permissions.push === false) {
       throw new Error("This token does not have write access to the repo.");
     }
-    localStorage.setItem(TOKEN_KEY, state.token);
+    sessionStorage.setItem(TOKEN_KEY, state.token);
     $("admin-repo-badge").textContent = `${OWNER}/${REPO}`;
     showView("dashboard");
     await loadAppsFromGitHub();
@@ -187,7 +191,7 @@
           <div class="tbl-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-edit="${esc(app.id)}">Edit</button>
             <button type="button" class="btn btn-ghost btn-sm" data-copy="${esc(app.id)}">Share</button>
-            <a href="index.html?app=${encodeURIComponent(app.id)}" class="btn btn-ghost btn-sm" target="_blank">View</a>
+            <a href="index.html?app=${encodeURIComponent(app.id)}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">View</a>
             <button type="button" class="btn btn-danger btn-sm" data-delete="${esc(app.id)}">Delete</button>
           </div>
         </td>
@@ -231,6 +235,7 @@
     $("f-version").value = app.version || "1.0.0";
     $("f-size").value = app.file_size || "";
     $("f-download-url").value = app.download_url || "";
+    $("f-sha256").value = app.sha256 || "";
     $("f-icon-url").value = app.icon_url || "";
     $("f-shots").value = Array.isArray(app.screenshots) ? app.screenshots.join("\n") : "";
     $("f-desc").value = app.description || "";
@@ -250,8 +255,22 @@
 
     const id = $("edit-id").value;
     const downloadUrl = $("f-download-url").value.trim();
-    if (!/^https?:\/\/.+/i.test(downloadUrl)) {
-      $("form-error").textContent = "Please enter a valid http/https download URL.";
+    if (!/^https:\/\/.+/i.test(downloadUrl)) {
+      $("form-error").textContent = "Please enter a valid HTTPS download URL.";
+      $("form-error").classList.remove("hidden");
+      return;
+    }
+
+    const sha256 = $("f-sha256").value.trim().toLowerCase();
+    if (sha256 && !/^[a-f0-9]{64}$/.test(sha256)) {
+      $("form-error").textContent = "SHA-256 checksum must be exactly 64 hex characters.";
+      $("form-error").classList.remove("hidden");
+      return;
+    }
+
+    const iconUrl = $("f-icon-url").value.trim();
+    if (iconUrl && !/^https:\/\/.+/i.test(iconUrl)) {
+      $("form-error").textContent = "Icon URL must start with https://";
       $("form-error").classList.remove("hidden");
       return;
     }
@@ -259,7 +278,7 @@
     const screenshots = $("f-shots")
       .value.split(/\r?\n/)
       .map((s) => s.trim())
-      .filter((s) => /^https?:\/\/.+/i.test(s));
+      .filter((s) => /^https:\/\/.+/i.test(s));
 
     const now = new Date().toISOString();
     const existing = id ? state.apps.find((a) => a.id === id) : null;
@@ -273,7 +292,8 @@
       version: $("f-version").value.trim() || "1.0.0",
       file_size: $("f-size").value.trim(),
       download_url: downloadUrl,
-      icon_url: $("f-icon-url").value.trim(),
+      sha256,
+      icon_url: iconUrl,
       screenshots,
       description: $("f-desc").value.trim(),
       changelog: $("f-changelog").value.trim(),
@@ -320,7 +340,7 @@
         await connectWithToken($("gh-token").value);
         toast("Connected to GitHub!", "success");
       } catch (err) {
-        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
         $("login-error").textContent = err.message || "Invalid token or missing Contents write permission.";
         $("login-error").classList.remove("hidden");
         showView("login");
@@ -331,6 +351,7 @@
     });
 
     $("logout-btn").addEventListener("click", () => {
+      sessionStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(TOKEN_KEY);
       state.token = "";
       $("gh-token").value = "";
@@ -416,7 +437,7 @@
       try {
         await connectWithToken(state.token);
       } catch {
-        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
         state.token = "";
         showView("login");
       }

@@ -40,7 +40,7 @@
   }
 
   function iconMarkup(app) {
-    if (app.icon_url) {
+    if (isSafeUrl(app.icon_url)) {
       return `<img src="${esc(app.icon_url)}" alt="${esc(app.name)} icon" loading="lazy" />`;
     }
     return `<span>${PLATFORM_EMOJI[app.platform] || "📦"}</span>`;
@@ -228,7 +228,7 @@
   }
 
   function isSafeUrl(url) {
-    return /^https?:\/\/.+/i.test(String(url || "").trim());
+    return /^https:\/\/.+/i.test(String(url || "").trim());
   }
 
   function triggerDownload(app) {
@@ -262,7 +262,7 @@
       ? "Hosted directly on GitHub Releases • No login required"
       : "Direct download link • No login required";
 
-    const shots = Array.isArray(app.screenshots) ? app.screenshots.filter(Boolean) : [];
+    const shots = Array.isArray(app.screenshots) ? app.screenshots.filter(isSafeUrl) : [];
     if (shots.length) {
       $("modal-shots-wrap").classList.remove("hidden");
       $("modal-shots").innerHTML = shots
@@ -278,6 +278,13 @@
       $("modal-changelog").textContent = app.changelog.trim();
     } else {
       $("modal-changelog-wrap").classList.add("hidden");
+    }
+
+    if (app.sha256 && /^[a-f0-9]{64}$/i.test(String(app.sha256).trim())) {
+      $("modal-sha256-wrap").classList.remove("hidden");
+      $("modal-sha256").textContent = String(app.sha256).trim().toLowerCase();
+    } else {
+      $("modal-sha256-wrap").classList.add("hidden");
     }
 
     $("modal-download-btn").onclick = () => triggerDownload(app);
