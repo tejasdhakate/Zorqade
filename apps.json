@@ -117,23 +117,23 @@
     "tagline": "Create, manage, and share professional invoices in seconds.",
     "platform": "Android",
     "category": "Tools",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "file_size": "13.5",
-    "download_url": "https://github.com/tejasdhakate/Invoix/releases/tag/v1.0.0",
+    "download_url": "https://github.com/tejasdhakate/Invoix/releases/download/v1.1.0/Invoix-v1.1.0.apk",
+    "sha256": "",
     "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798216265480_xgsol.png",
     "screenshots": [
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216755390_l9twg.png",
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216757956_cqs1f.png",
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216760505_wiptd.png",
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216763160_mtt13.png",
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216765823_7plhg.png",
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798216768305_vy9gr.png"
+      "https://raw.githubusercontent.com/tejasdhakate/Invoix/main/Screenshots/gallery/01_splash.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Invoix/main/Screenshots/gallery/02_login.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Invoix/main/Screenshots/gallery/03_dashboard_dark.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Invoix/main/Screenshots/gallery/04_templates.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Invoix/main/Screenshots/gallery/05_settings.png"
     ],
-    "description": "Invoix is a fast, clean, and lightweight invoicing app built to help freelancers, small businesses, and creators generate professional invoices effortlessly.\n\nKey Features:\n• Create clean, ready-to-share invoices in seconds\n• Manage clients, items, quantities, taxes, and totals automatically\n• Track invoice status (Paid / Pending) at a glance\n• Export and share invoices directly with clients\n• Fast, clutter-free interface with smooth performance\n\nInstallation:\n1. Download the latest release file using the Download button above.\n2. Open the downloaded file to install Invoix on your device.",
-    "changelog": "Initial release v1.0.0 — Fast invoice creation, clean UI, and easy sharing.",
+    "description": "Invoix is a fast, modern Android invoicing and business billing app built with Material 3, Firebase Auth (Email & Google Sign-In), Cloud Firestore sync, customizable invoice templates, and true-black dark mode.\n\nKey Features:\n- Email/Password & Continue with Google (Firebase Auth)\n- Cloud Firestore sync with offline fallback\n- 3 professional invoice templates: Classic Executive, Modern Minimal, Compact Receipt\n- Product catalog & automatic stock deduction\n- Paid / Pending status tracking & revenue overview\n- Crisp WebView preview with Print/PDF export (A4 / A5) & sharing\n- Animated splash screen & pure matte black dark mode",
+    "changelog": "v1.1.0 — Added Continue with Google (with official G icon) on Login & Signup, pure matte black dark mode (zero purple), fixed Light/Dark filter tab contrast, Products header overlap fix, animated splash screen, and persistent invoice template saving.",
     "is_published": true,
     "featured": true,
     "created_at": "2026-12-25T16:41:00.612Z",
-    "updated_at": "2026-12-25T16:41:00.612Z"
+    "updated_at": "2026-12-29T10:05:37.404Z"
   }
 ]
