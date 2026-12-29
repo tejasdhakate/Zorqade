@@ -51,7 +51,8 @@
     "category": "Tools",
     "version": "1.0.0",
     "file_size": "20kb",
-    "download_url": "https://github.com/tejasdhakate/Dynamic-Notch/releases/tag/v1.0.0",
+    "download_url": "https://github.com/tejasdhakate/Dynamic-Notch/releases/download/v1.0.0/DynamicNotch.exe",
+    "sha256": "",
     "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798302085117_fxiel.jpg",
     "screenshots": [
       "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798302092437_ykno5.jpg"
@@ -61,7 +62,7 @@
     "is_published": true,
     "featured": true,
     "created_at": "2026-12-26T16:22:08.198Z",
-    "updated_at": "2026-12-26T16:22:08.198Z"
+    "updated_at": "2026-12-29T10:31:34.203Z"
   },
   {
     "id": "diet-plan-app-g7gw",
