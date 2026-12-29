@@ -94,21 +94,24 @@
     "tagline": "Fast, simple QR scanning and instant payment management.",
     "platform": "Android",
     "category": "Tools",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "file_size": "28.1",
-    "download_url": "https://github.com/tejasdhakate/ScanPay/releases/tag/v1.0.0",
+    "download_url": "https://github.com/tejasdhakate/ScanPay/releases/download/v1.2.0/ScanPay-v1.2.0.apk",
+    "sha256": "",
     "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798217385329_1nu7z.jpg",
     "screenshots": [
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798217394852_uu28l.jpg",
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798217398035_dyovt.jpg",
-      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798217401108_isxeq.jpg"
+      "https://raw.githubusercontent.com/tejasdhakate/ScanPay/main/screenshots/01_splash.png",
+      "https://raw.githubusercontent.com/tejasdhakate/ScanPay/main/screenshots/02_billing.jpg",
+      "https://raw.githubusercontent.com/tejasdhakate/ScanPay/main/screenshots/03_profile_qr.png",
+      "https://raw.githubusercontent.com/tejasdhakate/ScanPay/main/screenshots/05_upi_payment.jpg",
+      "https://raw.githubusercontent.com/tejasdhakate/ScanPay/main/screenshots/04_invoice.jpg"
     ],
-    "description": "Scanpay is a lightweight and clean app designed for quick QR code scanning and smooth payment workflows.\n\nKey Features:\n• Instant, accurate QR code scanning\n• Clean and minimal interface for fast daily use\n• Quick access to payment details and history\n• Lightweight build with smooth performance\n• Simple one-tap navigation with zero clutter\n\nInstallation:\n1. Download the latest release file using the Download button above.\n2. Open the downloaded file to install Scanpay on your device.",
-    "changelog": "Initial release v1.0.0 — Fast QR scanning, clean UI, and smooth performance.",
+    "description": "ScanPay is an offline-first Android barcode billing & POS app designed for retail stores, featuring CameraX + ML Kit scanning, Firebase Auth (Email & Google Sign-In), Cloud Firestore sync, dynamic-amount UPI QR payments, GST invoicing, and inventory control.\n\nKey Features:\n- Fast HD barcode scanning with tap-to-focus & anti-duplicate lock\n- Email/Password & Continue with Google (Firebase Auth)\n- Cloud Firestore auto-sync for shop profile, products & bills\n- Dynamic-Amount UPI QR (auto-crops PhonePe/GPay/Paytm/BHIM QR & pre-fills exact cart total)\n- Realistic thermal printer receipt animation for UPI/Card payments\n- Paid / Pending status tracking with Mark Paid for Cash\n- Low-stock alerts, CSV/Excel GST report export & JSON backup",
+    "changelog": "v1.2.0 — Added Firebase Auth & Google Sign-In (with official G icon), Cloud Firestore auto-sync, dynamic-amount UPI QR auto-crop & generation, thermal printer slide-out receipt animation, low-stock alerts, CSV/GST export, JSON backup, modern icons, and animated splash screen.",
     "is_published": true,
     "featured": true,
     "created_at": "2026-12-25T16:50:57.416Z",
-    "updated_at": "2026-12-25T16:50:57.416Z"
+    "updated_at": "2026-12-29T10:06:50.139Z"
   },
   {
     "id": "invoix-hvyr",
