@@ -231,13 +231,36 @@
     return /^https:\/\/.+/i.test(String(url || "").trim());
   }
 
+  function isDirectAssetUrl(url) {
+    return /\/releases\/download\/|\.(apk|aab|exe|msi|zip|dmg|pkg|deb|rpm|appimage|tar\.gz)(\?|#|$)/i.test(
+      String(url || "").trim()
+    );
+  }
+
   function triggerDownload(app) {
     if (!app || !isSafeUrl(app.download_url)) {
       toast("Invalid download link for this app.", "error");
       return;
     }
-    window.open(app.download_url, "_blank", "noopener,noreferrer");
-    toast(`Starting download: ${app.name}`, "success");
+
+    const url = app.download_url.trim();
+    const a = document.createElement("a");
+    a.href = url;
+    a.rel = "noopener noreferrer";
+
+    if (isDirectAssetUrl(url)) {
+      // Trigger native file download directly without popup blocker interference
+      a.setAttribute("download", "");
+      toast(`Downloading ${app.name}...`, "success");
+    } else {
+      // Release web page (e.g. /releases/tag/v1.0.0) opens in a new tab
+      a.target = "_blank";
+      toast(`Opening ${app.name} release page...`, "info");
+    }
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
 
   function openModal(id) {
