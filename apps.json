@@ -11,13 +11,20 @@
     "download_url": "https://github.com/tejasdhakate/Haajri/releases/download/v1.0.0/Haajri-debug.apk",
     "sha256": "",
     "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798738169653_rj90i.png",
-    "screenshots": [],
+    "screenshots": [
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798738392014_jxsgu.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798738394856_191po.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798738397835_av6uo.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798738400610_mb8sx.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798738404296_39a06.png",
+      "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/screenshots/1798738407504_inx7b.png"
+    ],
     "description": "Haajri is a high-craft attendance, overtime, and payroll app for contractors, site managers, and businesses. Track daily worker attendance, edit individual roji rates, deduct advances (kharchi), export all-workers payroll PDF reports, and generate direct per-worker payment slips in seconds.\n\nFeatures:\n• Multi-worker daily attendance (Present / Half / Absent) with Mark All Present\n• Per-worker overtime (OT) tracking with hourly multiplier or fixed amount\n• Editable daily roji with history & flexible date scope\n• Advances / Kharchi deduction & monthly attendance heatmap\n• Direct per-worker Payment Slip PDF with signature lines\n• Combined Company Payroll PDF Report\n• Period filters: 1M, 3M, 6M, 12M, All Year & Custom Date Range\n• Firebase Login/Sign Up + automatic cloud sync\n• Obsidian Dark & Luxury Light themes",
     "changelog": "Initial release v1.2.0 — Custom 3D titanium-amber logo, animated UNEBITS splash screen, Firebase Auth & cloud sync, clean fresh start, payroll PDF reports, and direct worker payment slips.",
     "is_published": true,
     "featured": true,
     "created_at": "2026-12-31T17:30:01.625Z",
-    "updated_at": "2026-12-31T17:30:13.350Z"
+    "updated_at": "2026-12-31T17:33:33.108Z"
   },
   {
     "id": "meri-haajri-rvhz",
