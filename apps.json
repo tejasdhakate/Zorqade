@@ -1,5 +1,25 @@
 [
   {
+    "id": "meri-haajri-rvhz",
+    "name": "Meri Haajri",
+    "developer_name": "Unebits",
+    "tagline": "Personal daily wage, overtime & kharchi diary with filtered PDF statements.",
+    "platform": "Android",
+    "category": "Tools",
+    "version": "1.0.0",
+    "file_size": "6.36 MB",
+    "download_url": "https://github.com/tejasdhakate/Meri-Haajri/releases/download/v1.0.0/Meri-Haajri-debug.apk",
+    "sha256": "",
+    "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798737986394_13b6o.png",
+    "screenshots": [],
+    "description": "Meri Haajri is a clean, minimalist daily wage (roji) and overtime (OT) tracker designed exclusively for workers. Mark your own daily attendance, track extra OT hours, record advances (kharchi), calculate net payable balance, and export professional PDF statements anytime.\n\nFeatures:\n• One-tap Full Day, Half Day & Chhutti attendance tracking\n• Interactive monthly calendar with OT badges\n• Overtime calculator (1x, 1.5x, 2x hourly multiplier or fixed amount)\n• Editable daily roji with wage history & date scope\n• Advances / Kharchi log + Quick Future Roji Calculator\n• WhatsApp summary copy & filtered PDF reports (1M, 3M, 6M, 12M, All Year, Custom Range)\n• Firebase Login/Sign Up + automatic cloud sync\n• Obsidian Dark & Luxury Light themes",
+    "changelog": "Initial release v1.0.0 — Custom 3D logo, animated UNEBITS splash screen, Firebase Auth & cloud sync, blank fresh start, and filtered PDF statements.",
+    "is_published": true,
+    "featured": true,
+    "created_at": "2026-12-31T17:26:36.506Z",
+    "updated_at": "2026-12-31T17:26:36.506Z"
+  },
+  {
     "id": "mnemonicgen-qy4m",
     "name": "MnemonicGen",
     "developer_name": "Tejas Dhakate",
