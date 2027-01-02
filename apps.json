@@ -33,9 +33,9 @@
     "tagline": "Personal daily wage, overtime & kharchi diary with filtered PDF statements.",
     "platform": "Android",
     "category": "Tools",
-    "version": "1.5",
+    "version": "2.0",
     "file_size": "5.9 MB",
-    "download_url": "https://github.com/tejasdhakate/Meri-Haajri/releases/download/v1.5/Meri-Haajri-v1.5.apk",
+    "download_url": "https://github.com/tejasdhakate/Meri-Haajri/releases/download/v2.0/Meri-Haajri-v2.0.apk",
     "sha256": "",
     "icon_url": "https://raw.githubusercontent.com/tejasdhakate/Zorqade/main/assets/icons/1798737986394_13b6o.png",
     "screenshots": [
@@ -51,7 +51,7 @@
     "is_published": true,
     "featured": true,
     "created_at": "2026-12-31T17:26:36.506Z",
-    "updated_at": "2027-01-02T09:32:29.115Z"
+    "updated_at": "2027-01-02T11:40:45.382Z"
   },
   {
     "id": "mnemonicgen-qy4m",
